@@ -3,12 +3,24 @@
 
   <div class="card-grid">
     @for (item of quickLinks(); track item.link) {
-      <a class="quick-link" [routerLink]="item.link">
-        <mat-card appearance="outlined" class="clickable-card quick-link__card">
-          <mat-icon class="quick-link__icon">{{ item.icon }}</mat-icon>
-          <span class="quick-link__label">{{ item.label }}</span>
-        </mat-card>
-      </a>
+    <a class="quick-link" [routerLink]="item.link">
+      <mat-card appearance="outlined" class="clickable-card quick-link__card">
+
+        @if (item.link === '/chat') {
+        <!-- Specijalan prikaz za Messages karticu sa brojačem -->
+        <div class="card-icon card-icon--primary"><mat-icon>chat_bubble_outline</mat-icon></div>
+        <div class="stat-info">
+          <h3>{{ unreadMessagesCount }}</h3>
+          <p>{{ item.label }}</p>
+        </div>
+        } @else {
+        <!-- Standardni prikaz za ostale kartice -->
+        <mat-icon class="quick-link__icon">{{ item.icon }}</mat-icon>
+        <span class="quick-link__label">{{ item.label }}</span>
+        }
+
+      </mat-card>
+    </a>
     }
   </div>
 </section>
