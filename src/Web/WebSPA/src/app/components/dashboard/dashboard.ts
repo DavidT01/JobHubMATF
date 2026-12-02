@@ -135,8 +135,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public testOpenChatWithFakeUser() {
     // Use the id of a candidate that exists in the database.
-    const fakeCandidateId = "6b934877-899b-4bff-ac2d-102468129cb7";
-    const fakeCandidateName = "Sample candidate";
+    const fakeCandidateId = "bbad612b-23e2-4d92-9b2a-9a8c18dd2a6c";
+    const fakeCandidateName = "Lazar Dackovic";
     this.router.navigate(['/chat'], { state: { recipientId: fakeCandidateId, recipientName: fakeCandidateName } });
   }
 
