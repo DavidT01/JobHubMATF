@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../../BuildingBlocks/JobHub.Messaging.Contracts/JobHub.Messaging.Contracts.csproj" />
   <Project Path="Identity.API/Identity.API.csproj" />
   <Project Path="Identity.API.Tests/Identity.API.Tests.csproj" />
 </Solution>

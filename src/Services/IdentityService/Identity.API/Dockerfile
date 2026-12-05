@@ -7,8 +7,10 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY ["src/BuildingBlocks/JobHub.Messaging.Contracts/JobHub.Messaging.Contracts.csproj", "src/BuildingBlocks/JobHub.Messaging.Contracts/"]
 COPY ["src/Services/IdentityService/Identity.API/Identity.API.csproj", "src/Services/IdentityService/Identity.API/"]
 RUN dotnet restore "src/Services/IdentityService/Identity.API/Identity.API.csproj"
+COPY src/BuildingBlocks/JobHub.Messaging.Contracts/ src/BuildingBlocks/JobHub.Messaging.Contracts/
 COPY src/Services/IdentityService/Identity.API/ src/Services/IdentityService/Identity.API/
 RUN dotnet publish "src/Services/IdentityService/Identity.API/Identity.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish --no-restore /p:UseAppHost=false
 
