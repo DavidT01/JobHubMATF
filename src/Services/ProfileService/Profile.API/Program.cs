@@ -26,6 +26,7 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddGrpc();
 builder.Services.AddApplicationProfileAuthentication(builder.Configuration);
+builder.Services.AddIdentityProvisioning(builder.Configuration, builder.Environment);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IProfileAuthorization, ProfileAuthorization>();
 
