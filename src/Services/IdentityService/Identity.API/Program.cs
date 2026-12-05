@@ -1,6 +1,7 @@
 using Identity.API.Data;
 using Identity.API.Models;
 using Identity.API.Services;
+using Identity.API.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -92,6 +93,8 @@ else
         client.Timeout = TimeSpan.FromSeconds(5);
     });
 }
+
+builder.Services.AddProfileProvisioning(builder.Configuration, builder.Environment);
 
 builder.Services.Configure<IdentityOptions>(options =>
 {
