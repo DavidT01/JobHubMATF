@@ -1,9 +1,13 @@
 using Identity.API.Models;
 using Identity.API.Services;
+using Identity.API.Data;
+using Identity.API.Data.Outbox;
+using Identity.API.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -20,19 +24,22 @@ namespace Identity.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IWebHostEnvironment _environment;
         private readonly INotificationPublisher _notifications;
+        private readonly AppDbContext _dbContext;
 
         public AuthController(
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             IConfiguration configuration,
             IWebHostEnvironment environment,
-            INotificationPublisher notifications)
+            INotificationPublisher notifications,
+            AppDbContext dbContext)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _configuration = configuration;
             _environment = environment;
             _notifications = notifications;
+            _dbContext = dbContext;
         }
 
         [HttpPost("login")]
@@ -65,6 +72,11 @@ namespace Identity.API.Controllers
                 return Unauthorized(new { Message = "Please confirm your email before signing in." });
             }
 
+            if (!user.ProfileReady)
+            {
+                return Conflict(new { Message = "Your profile is still being set up. Please try signing in again shortly." });
+            }
+
             await _userManager.ResetAccessFailedCountAsync(user);
 
             var userRoles = await _userManager.GetRolesAsync(user);
@@ -84,6 +96,9 @@ namespace Identity.API.Controllers
             {
                 return BadRequest(new { Message = "Role must be Candidate or Employer." });
             }
+            var accountType = string.Equals(model.Role, AppRoles.Candidate, StringComparison.OrdinalIgnoreCase)
+                ? AppRoles.Candidate
+                : AppRoles.Employer;
 
             var userExists = await _userManager.FindByEmailAsync(model.Email!);
             if (userExists != null)
@@ -98,22 +113,47 @@ namespace Identity.API.Controllers
                 UserName = model.Email,
                 FirstName = model.FirstName?.Trim(),
                 // Employers register with company name in FirstName; last name is optional.
-                LastName = string.IsNullOrWhiteSpace(model.LastName) ? null : model.LastName.Trim()
+                LastName = string.IsNullOrWhiteSpace(model.LastName) ? null : model.LastName.Trim(),
+                ProfileReady = false
             };
 
-            var result = await _userManager.CreateAsync(user, model.Password!);
-            if (!result.Succeeded)
+            await using (var transaction = _dbContext.Database.IsRelational()
+                ? await _dbContext.Database.BeginTransactionAsync(HttpContext.RequestAborted)
+                : null)
             {
-                var errors = string.Join(" ", result.Errors.Select(e => e.Description));
-                return BadRequest(new { Message = errors });
-            }
+                var result = await _userManager.CreateAsync(user, model.Password!);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(" ", result.Errors.Select(e => e.Description));
+                    return BadRequest(new { Message = errors });
+                }
 
-            if (!await _roleManager.RoleExistsAsync(model.Role!))
-            {
-                await _roleManager.CreateAsync(new IdentityRole(model.Role!));
-            }
+                if (!await _roleManager.RoleExistsAsync(accountType))
+                {
+                    var roleResult = await _roleManager.CreateAsync(new IdentityRole(accountType));
+                    if (!roleResult.Succeeded)
+                    {
+                        var errors = string.Join(" ", roleResult.Errors.Select(e => e.Description));
+                        return StatusCode(StatusCodes.Status500InternalServerError, new { Message = errors });
+                    }
+                }
 
-            await _userManager.AddToRoleAsync(user, model.Role!);
+                var addRoleResult = await _userManager.AddToRoleAsync(user, accountType);
+                if (!addRoleResult.Succeeded)
+                {
+                    var errors = string.Join(" ", addRoleResult.Errors.Select(e => e.Description));
+                    return StatusCode(StatusCodes.Status500InternalServerError, new { Message = errors });
+                }
+
+                _dbContext.ProfileProvisioningOutbox.Add(
+                    ProfileProvisioningOutboxMessage.Create(user, accountType));
+                await _dbContext.SaveChangesAsync(HttpContext.RequestAborted);
+
+                if (transaction is not null)
+                {
+                    await transaction.CommitAsync(HttpContext.RequestAborted);
+                }
+            }
 
             var confirmToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(confirmToken));
@@ -133,13 +173,18 @@ namespace Identity.API.Controllers
                 $"{user.Email} registered as {model.Role}.");
 
             // No real SMTP in this course project: return the link so the UI can show it.
-            return Ok(new
+            var response = new
             {
-                Message = "User created successfully! Please confirm your email.",
+                Message = user.ProfileReady
+                    ? "User created successfully! Please confirm your email."
+                    : "Account created. Please confirm your email; profile setup is in progress.",
                 UserId = user.Id,
                 ConfirmationUrl = confirmationUrl,
-                EmailToken = ExposeEmailTokens() ? encodedToken : null
-            });
+                EmailToken = ExposeEmailTokens() ? encodedToken : null,
+                ProfileReady = user.ProfileReady
+            };
+
+            return user.ProfileReady ? Ok(response) : Accepted(response);
         }
 
         [HttpPost("confirm-email")]

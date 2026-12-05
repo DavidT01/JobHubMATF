@@ -27,10 +27,18 @@ namespace Identity.API.Models
                 {
                     yield return new ValidationResult("First name is required.", [nameof(FirstName)]);
                 }
+                else if (FirstName.Trim().Length > 50)
+                {
+                    yield return new ValidationResult("First name cannot exceed 50 characters.", [nameof(FirstName)]);
+                }
 
                 if (string.IsNullOrWhiteSpace(LastName))
                 {
                     yield return new ValidationResult("Last name is required.", [nameof(LastName)]);
+                }
+                else if (LastName.Trim().Length > 50)
+                {
+                    yield return new ValidationResult("Last name cannot exceed 50 characters.", [nameof(LastName)]);
                 }
             }
             else if (string.Equals(Role, AppRoles.Employer, StringComparison.OrdinalIgnoreCase))
@@ -38,6 +46,10 @@ namespace Identity.API.Models
                 if (string.IsNullOrWhiteSpace(FirstName))
                 {
                     yield return new ValidationResult("Company name is required.", [nameof(FirstName)]);
+                }
+                else if (FirstName.Trim().Length > 50)
+                {
+                    yield return new ValidationResult("Company name cannot exceed 50 characters.", [nameof(FirstName)]);
                 }
             }
         }

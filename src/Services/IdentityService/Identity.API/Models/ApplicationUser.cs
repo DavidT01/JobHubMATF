@@ -7,7 +7,6 @@ namespace Identity.API.Models
     {
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
-        
-        
+        public bool ProfileReady { get; set; } = true;
     }
 }
