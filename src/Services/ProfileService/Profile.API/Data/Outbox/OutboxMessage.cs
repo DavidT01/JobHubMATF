@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Profile.API.Features.Events;
+using JobHub.Messaging.Contracts.ProfileProvisioning;
 
 namespace Profile.API.Data.Outbox;
 
@@ -22,6 +23,9 @@ public sealed class OutboxMessage
 
     public static OutboxMessage Create(CompanyProfileLifecycleEvent message) =>
         Create(message.EventId, message.CompanyProfileId, message.EventType, message, message.OccurredAtUtc);
+
+    public static OutboxMessage Create(ProfileProvisioningCompleted message) =>
+        Create(message.EventId, message.ProfileId, message.EventType, message, message.OccurredAtUtc);
 
     private static OutboxMessage Create(Guid eventId, Guid aggregateId, string eventType, object payload, DateTimeOffset occurredAtUtc)
     {
