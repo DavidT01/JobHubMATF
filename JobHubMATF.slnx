@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/JobHub.Grpc.Contracts/JobHub.Grpc.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/JobHub.Messaging.Contracts/JobHub.Messaging.Contracts.csproj" />
   </Folder>
   <Folder Name="/Gateways/">
     <Project Path="src/Gateways/Gateway/Gateway.csproj" Id="322af715-bbd3-4aad-a3ae-9dbe95645483" />
