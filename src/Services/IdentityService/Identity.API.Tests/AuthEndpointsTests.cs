@@ -26,9 +26,10 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
         var response = await RegisterAsync(client, $"cand-{Guid.NewGuid():N}@example.com", "Candidate");
         var body = await response.Content.ReadFromJsonAsync<RegisterResponse>(JsonOptions);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.False(string.IsNullOrWhiteSpace(body?.ConfirmationUrl));
         Assert.False(string.IsNullOrWhiteSpace(body?.UserId));
+        Assert.False(body!.ProfileReady);
     }
 
     [Fact]
@@ -50,7 +51,7 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
     }
 
     [Fact]
-    public async Task Register_Employer_WithoutLastName_ReturnsOk()
+    public async Task Register_Employer_WithoutLastName_ReturnsAccepted()
     {
         using var client = _factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/auth/register", new
@@ -62,7 +63,7 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
             role = "Employer"
         });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
 
     [Fact]
@@ -101,6 +102,28 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.False(string.IsNullOrWhiteSpace(body?.Token));
+    }
+
+    [Fact]
+    public async Task Login_WaitsForProfileProvisioningCompletion()
+    {
+        using var client = _factory.CreateClient();
+        var email = $"profile-pending-{Guid.NewGuid():N}@example.com";
+        var register = await RegisterAsync(client, email, "Candidate");
+        var registered = await register.Content.ReadFromJsonAsync<RegisterResponse>(JsonOptions);
+        var confirm = await client.PostAsJsonAsync("/api/auth/confirm-email", new
+        {
+            userId = registered!.UserId,
+            token = registered.EmailToken
+        });
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+
+        var pendingLogin = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Pass123!" });
+        Assert.Equal(HttpStatusCode.Conflict, pendingLogin.StatusCode);
+
+        await _factory.MarkProfileReadyAsync(registered.UserId!, "Candidate");
+        var readyLogin = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Pass123!" });
+        Assert.Equal(HttpStatusCode.OK, readyLogin.StatusCode);
     }
 
     [Fact]
@@ -174,7 +197,7 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
         Assert.Contains("Candidate", me?.Roles ?? []);
     }
 
-    private static async Task RegisterAndConfirmAsync(HttpClient client, string email, string role)
+    private async Task RegisterAndConfirmAsync(HttpClient client, string email, string role)
     {
         var register = await RegisterAsync(client, email, role);
         var body = await register.Content.ReadFromJsonAsync<RegisterResponse>(JsonOptions);
@@ -186,6 +209,7 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
         });
 
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        await _factory.MarkProfileReadyAsync(body.UserId!, role);
     }
 
     private static async Task<HttpResponseMessage> RegisterAsync(HttpClient client, string email, string role)
@@ -212,6 +236,7 @@ public class AuthEndpointsTests : IClassFixture<IdentityApiFactory>
         public string? UserId { get; set; }
         public string? ConfirmationUrl { get; set; }
         public string? EmailToken { get; set; }
+        public bool ProfileReady { get; set; }
     }
 
     private sealed class ForgotPasswordResponse
