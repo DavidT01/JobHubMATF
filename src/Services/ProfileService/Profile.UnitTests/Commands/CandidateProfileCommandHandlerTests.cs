@@ -37,6 +37,29 @@ namespace Profile.UnitTests.Commands
         }
 
         [Fact]
+        public async Task CreateHandle_OptionalPhoneNumber_PersistsNull()
+        {
+            using var context = TestHelpers.CreateDbContext();
+            var handler = new CreateCandidateProfileCommandHandler(
+                context,
+                TestHelpers.CreateMapper(),
+                NullLogger<CreateCandidateProfileCommandHandler>.Instance);
+            var command = new CreateCandidateProfileCommand
+            {
+                UserId = "candidate-without-phone",
+                FirstName = "Ana",
+                LastName = "Peric",
+                Email = "ana@example.com"
+            };
+
+            var id = await handler.Handle(command, CancellationToken.None);
+
+            var profile = await context.CandidateProfiles.FindAsync(id);
+            profile.Should().NotBeNull();
+            profile.PhoneNumber.Should().BeNull();
+        }
+
+        [Fact]
         public async Task UpdateHandle_WrongUser_ReturnsFalseAndDoesNotChangeProfile()
         {
             using var context = TestHelpers.CreateDbContext();

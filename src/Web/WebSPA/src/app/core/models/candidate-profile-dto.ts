@@ -9,7 +9,7 @@ export interface CandidateProfileDto {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   location: string;
   education: EducationDto[];
   experience: ExperienceDto[];
