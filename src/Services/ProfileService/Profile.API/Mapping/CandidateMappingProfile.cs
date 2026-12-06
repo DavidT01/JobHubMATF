@@ -61,7 +61,11 @@ namespace Profile.API.Mapping
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.UserId, opt => opt.Ignore())
                 .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
-                .ForMember(dest => dest.ModifiedAt, opt => opt.Ignore());
+                .ForMember(dest => dest.ModifiedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.Education, opt => opt.Ignore())
+                .ForMember(dest => dest.Experience, opt => opt.Ignore())
+                .ForMember(dest => dest.Projects, opt => opt.Ignore())
+                .ForMember(dest => dest.Languages, opt => opt.Ignore());
         }
     }
 }

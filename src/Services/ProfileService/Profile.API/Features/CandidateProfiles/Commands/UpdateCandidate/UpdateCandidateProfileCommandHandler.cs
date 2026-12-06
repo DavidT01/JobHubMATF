@@ -25,6 +25,10 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UpdateCandidate
             }
 
             mapper.Map(request, entity);
+            ReplaceCollection(entity.Education, request.Education, context.Education);
+            ReplaceCollection(entity.Experience, request.Experience, context.Experience);
+            ReplaceCollection(entity.Projects, request.Projects, context.Projects);
+            ReplaceCollection(entity.Languages, request.Languages, context.Languages);
 
             entity.ModifiedAt = DateTime.UtcNow;
             context.OutboxMessages.Add(OutboxMessage.Create(CandidateProfileLifecycleEvent.Updated(entity)));
@@ -33,6 +37,21 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UpdateCandidate
             logger.LogInformation("Successfully updated candidate profile {ProfileId}", request.Id);
 
             return true;
+        }
+
+        private void ReplaceCollection<TEntity, TDto>(
+            ICollection<TEntity> existing,
+            IEnumerable<TDto> requested,
+            DbSet<TEntity> dbSet)
+            where TEntity : class
+        {
+            dbSet.RemoveRange(existing);
+            existing.Clear();
+
+            var replacements = mapper.Map<List<TEntity>>(requested);
+            dbSet.AddRange(replacements);
+            foreach (var replacement in replacements)
+                existing.Add(replacement);
         }
     }
 }
