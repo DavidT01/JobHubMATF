@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
+using Profile.API.DTOs;
 using Profile.API.Entities;
 using Profile.API.Features.CandidateProfiles.Commands.CreateCandidate;
 using Profile.API.Features.CandidateProfiles.Commands.DeleteCandidate;
@@ -111,6 +112,56 @@ namespace Profile.UnitTests.Commands
 
             result.Should().BeTrue();
             (await context.CandidateProfiles.FindAsync(profile.Id))!.FirstName.Should().Be("Updated");
+        }
+
+        [Fact]
+        public async Task UpdateHandle_NewChildEntries_PersistsAllCollections()
+        {
+            using var context = TestHelpers.CreateDbContext();
+            var profile = new CandidateProfile
+            {
+                UserId = "candidate-1",
+                FirstName = "Ana",
+                LastName = "Peric",
+                Email = "ana@example.com"
+            };
+            context.CandidateProfiles.Add(profile);
+            await context.SaveChangesAsync();
+            var handler = new UpdateCandidateProfileCommandHandler(
+                context,
+                TestHelpers.CreateMapper(),
+                NullLogger<UpdateCandidateProfileCommandHandler>.Instance);
+
+            var result = await handler.Handle(new UpdateCandidateProfileCommand
+            {
+                Id = profile.Id,
+                UserId = profile.UserId,
+                FirstName = profile.FirstName,
+                LastName = profile.LastName,
+                Email = profile.Email,
+                Education = new List<EducationDto>
+                {
+                    new("University", DateTime.UtcNow.AddYears(-4), null, "Bachelor")
+                },
+                Experience = new List<ExperienceDto>
+                {
+                    new("Example Ltd", "Developer", DateTime.UtcNow.AddYears(-1), null)
+                },
+                Projects = new List<ProjectDto>
+                {
+                    new("Portfolio", "Personal portfolio", null)
+                },
+                Languages = new List<LanguageDto>
+                {
+                    new("English", "Fluent")
+                }
+            }, CancellationToken.None);
+
+            result.Should().BeTrue();
+            context.Education.Should().ContainSingle(entry => entry.CandidateProfileId == profile.Id);
+            context.Experience.Should().ContainSingle(entry => entry.CandidateProfileId == profile.Id);
+            context.Projects.Should().ContainSingle(entry => entry.CandidateProfileId == profile.Id);
+            context.Languages.Should().ContainSingle(entry => entry.CandidateProfileId == profile.Id);
         }
 
         [Fact]
