@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using JobHub.Messaging.Contracts.ProfileProvisioning;
 using Profile.API.Data;
 
 namespace Profile.API.Infrastructure.Messaging;
@@ -19,8 +20,9 @@ public sealed class OutboxDispatcher(ProfileContext db, OutboxDelivery delivery,
         var now = clock.GetUtcNow();
         var message = await db.OutboxMessages
             .Where(row => row.PublishedAtUtc == null && row.NextAttemptAtUtc <= now
-                && !db.OutboxMessages.Any(earlier => earlier.AggregateId == row.AggregateId
-                    && earlier.PublishedAtUtc == null && earlier.Sequence < row.Sequence))
+                && (row.EventType == ProfileProvisioningCompleted.RoutingKey
+                    || !db.OutboxMessages.Any(earlier => earlier.AggregateId == row.AggregateId
+                        && earlier.PublishedAtUtc == null && earlier.Sequence < row.Sequence)))
             .OrderBy(row => row.Sequence)
             .FirstOrDefaultAsync(cancellationToken);
         if (message is null) return OutboxDispatchResult.NoWork;
