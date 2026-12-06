@@ -24,4 +24,15 @@ describe('CandidateProfile', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('requires a description for each project', () => {
+    component.initForm();
+    component.addProject();
+
+    const description = component.projectsForms.at(0).get('description');
+    expect(description?.hasError('required')).toBe(true);
+
+    description?.setValue('A portfolio project');
+    expect(description?.valid).toBe(true);
+  });
 });

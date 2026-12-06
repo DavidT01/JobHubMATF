@@ -179,7 +179,7 @@ export class CandidateProfileComponent implements OnInit {
   addProject() {
     this.projectsForms.push(this.fb.group({
       name: ['', Validators.required],
-      description: [null],
+      description: ['', Validators.required],
       repositoryUrl: [null]
     }));
   }

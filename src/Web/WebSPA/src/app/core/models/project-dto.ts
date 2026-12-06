@@ -1,5 +1,5 @@
 export interface ProjectDto {
   name: string;
-  description?: string | null;
+  description: string;
   repositoryUrl?: string | null;
 }

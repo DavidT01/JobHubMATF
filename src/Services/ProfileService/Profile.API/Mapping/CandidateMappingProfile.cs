@@ -25,7 +25,10 @@ namespace Profile.API.Mapping
             CreateMap<CandidateProfile, CandidateProfileDto>().ReverseMap();
             CreateMap<ProfileEducation, EducationDto>().ReverseMap();
             CreateMap<ProfileExperience, ExperienceDto>().ReverseMap();
-            CreateMap<ProfileProject, ProjectDto>().ReverseMap();
+            CreateMap<ProfileProject, ProjectDto>()
+                .ForCtorParam(nameof(ProjectDto.RepositoryUrl), opt => opt.MapFrom(src => src.RepositoryLink));
+            CreateMap<ProjectDto, ProfileProject>()
+                .ForMember(dest => dest.RepositoryLink, opt => opt.MapFrom(src => src.RepositoryUrl));
             CreateMap<ProfileLanguage, LanguageDto>().ReverseMap();
 
             CreateMap<EducationDto, GrpcEducation>()
