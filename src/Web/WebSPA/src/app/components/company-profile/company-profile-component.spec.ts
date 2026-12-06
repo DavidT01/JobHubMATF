@@ -24,4 +24,17 @@ describe('CompanyProfileComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('allows an empty description and location when saving a company profile', () => {
+    component.form.patchValue({
+      companyName: 'Company',
+      contactEmail: 'contact@company.example',
+      description: '',
+      location: ''
+    });
+
+    expect(component.form.valid).toBe(true);
+    expect(component.form.get('description')?.hasError('required')).toBe(false);
+    expect(component.form.get('location')?.hasError('required')).toBe(false);
+  });
 });

@@ -5,8 +5,8 @@
         public Guid Id { get; set; }
         public string UserId { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? Location { get; set; }
         public string ContactEmail { get; set; } = string.Empty;
         public string ContactPhone { get; set; } = string.Empty;
         public string? WebsiteUrl { get; set; }
