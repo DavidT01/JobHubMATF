@@ -115,51 +115,21 @@ An administrator account is created automatically on the first start:
 
 1. On the sign-in page, choose **Register** (candidate) or **Register company** (company).
 2. Fill in the form and submit it.
-3. The project doesn't send real emails: after registration the application opens the confirmation page itself and confirms the account, so you can sign in right away.
+3. The project doesn't send real emails: the application confirms the account locally. Sign-in becomes available once the Profile service finishes creating the profile.
 
 An administrator can also confirm an account manually on the **Users** page (the **Confirm email** button).
 
 ### Profile after registration
 
-Registration creates only the account, not the candidate or company profile, and the application doesn't have a screen for creating a profile yet. Without a profile, a candidate has no CV to apply with, and a company can't post jobs (jobs are posted under the company profile).
+Registration creates the candidate or company profile asynchronously through the Profile service. Sign-in becomes available after Profile confirms creation. The profile is initialized with registration details; add the remaining information through the user menu → **My profile** → **Edit profile**.
 
-Until this is added to the application, create the profile through the Profile service's API documentation:
+If sign-in reports that the profile is still being set up after a code change, rebuild and restart the Profile service:
 
-1. Sign in to the application and read the token and your user ID in the browser console (F12 → Console):
-
-```js
-const token = localStorage.getItem('auth_token');
-(await (await fetch('http://localhost:5283/api/auth/me', { headers: { Authorization: 'Bearer ' + token } })).json()).id
+```powershell
+docker compose up -d --build profile-api
 ```
 
-2. Open http://localhost:5213/scalar/v1 and choose `POST /api/company-profiles` (company) or `POST /api/candidate-profiles` (candidate).
-3. On the **Headers** tab, add `Authorization` with the value `Bearer <token>`.
-4. Enter the data in **Body**, with the `userId` from step 1, and send the request (expected response: `201`).
-
-Company:
-
-```json
-{
-  "userId": "<user id>",
-  "companyName": "My Company LLC",
-  "contactEmail": "contact@mycompany.com",
-  "contactPhone": "+381 11 123 4567"
-}
-```
-
-Candidate:
-
-```json
-{
-  "userId": "<user id>",
-  "firstName": "John",
-  "lastName": "Smith",
-  "email": "john.smith@example.com",
-  "phoneNumber": "+381 64 123 4567"
-}
-```
-
-After that, you can view and complete the profile in the application (user menu → **My profile** → **Edit profile**), and a company can post jobs.
+Check `docker compose logs -f profile-api identity-api` for profile creation and provisioning-completion messages. Do not manually create a second profile through the Profile API for an account registered through the application.
 
 ---
 
