@@ -62,6 +62,22 @@ namespace Profile.UnitTests.Commands
         }
 
         [Fact]
+        public void UpdateCompanyValidator_AllowsMissingDescriptionAndLocation()
+        {
+            var result = new UpdateCompanyProfileCommandValidator().Validate(new UpdateCompanyProfileCommand
+            {
+                Id = Guid.NewGuid(),
+                UserId = "company-1",
+                CompanyName = "Company",
+                ContactEmail = "contact@company.example",
+                Description = null,
+                Location = null
+            });
+
+            result.IsValid.Should().BeTrue();
+        }
+
+        [Fact]
         public void UploadValidators_InvalidFiles_ReturnErrors()
         {
             var emptyFile = TestHelpers.CreateFile("empty.pdf", "application/pdf", Array.Empty<byte>());

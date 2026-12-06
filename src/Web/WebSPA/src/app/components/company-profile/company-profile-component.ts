@@ -68,8 +68,8 @@ export class CompanyProfileComponent implements OnInit {
   initForm(): void {
     this.form = this.fb.group({
       companyName: ['', Validators.required],
-      description: ['', Validators.required],
-      location: ['', Validators.required],
+      description: [''],
+      location: [''],
       contactEmail: ['', [Validators.required, Validators.email]],
       contactPhone: [''],
       websiteUrl: [''],
@@ -130,7 +130,14 @@ export class CompanyProfileComponent implements OnInit {
     }
 
     this.isSaving.set(true);
-    const data = { ...this.profileData()!, ...this.form.value, userId: this.userId };
+    const formValue = this.form.value;
+    const data = {
+      ...this.profileData()!,
+      ...formValue,
+      description: formValue.description || null,
+      location: formValue.location || null,
+      userId: this.userId
+    };
     this.profileService.updateProfile(this.profileData()!.id, data).pipe(
       finalize(() => this.isSaving.set(false)),
     ).subscribe({
