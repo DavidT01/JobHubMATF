@@ -97,6 +97,7 @@ public class AdminNotificationsTests : IClassFixture<IdentityApiFactory>
             userId = body!.UserId,
             token = body.EmailToken
         });
+        await _factory.MarkProfileReadyAsync(body.UserId!, "Candidate");
 
         await AuthorizeAsAdminAsync(client);
 
@@ -130,7 +131,7 @@ public class AdminNotificationsTests : IClassFixture<IdentityApiFactory>
             new AuthenticationHeaderValue("Bearer", tokens!.Token);
     }
 
-    private static async Task RegisterConfirmLoginAsync(HttpClient client, string email, string role)
+    private async Task RegisterConfirmLoginAsync(HttpClient client, string email, string role)
     {
         var register = await client.PostAsJsonAsync("/api/auth/register", new
         {
@@ -142,11 +143,13 @@ public class AdminNotificationsTests : IClassFixture<IdentityApiFactory>
         });
         var body = await register.Content.ReadFromJsonAsync<RegisterResponse>(JsonOptions);
 
-        await client.PostAsJsonAsync("/api/auth/confirm-email", new
+        var confirm = await client.PostAsJsonAsync("/api/auth/confirm-email", new
         {
             userId = body!.UserId,
             token = body.EmailToken
         });
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        await _factory.MarkProfileReadyAsync(body.UserId!, role);
 
         var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Pass123!" });
         var tokens = await login.Content.ReadFromJsonAsync<LoginResponse>(JsonOptions);

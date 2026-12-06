@@ -76,6 +76,7 @@ public class SecurityAdminTests : IClassFixture<IdentityApiFactory>
         await AuthorizeAsAdminAsync(client);
         var confirm = await client.PostAsync($"/api/admin/users/{body!.UserId}/confirm-email", null);
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        await _factory.MarkProfileReadyAsync(body.UserId!, "Candidate");
 
         client.DefaultRequestHeaders.Authorization = null;
         var after = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Pass123!" });
@@ -96,7 +97,7 @@ public class SecurityAdminTests : IClassFixture<IdentityApiFactory>
         Assert.True(stats.TotalUsers >= 1);
     }
 
-    private static async Task RegisterConfirmAsync(HttpClient client, string email)
+    private async Task RegisterConfirmAsync(HttpClient client, string email)
     {
         var register = await client.PostAsJsonAsync("/api/auth/register", new
         {
@@ -107,11 +108,13 @@ public class SecurityAdminTests : IClassFixture<IdentityApiFactory>
             role = "Candidate"
         });
         var body = await register.Content.ReadFromJsonAsync<RegisterResponse>(JsonOptions);
-        await client.PostAsJsonAsync("/api/auth/confirm-email", new
+        var confirm = await client.PostAsJsonAsync("/api/auth/confirm-email", new
         {
             userId = body!.UserId,
             token = body.EmailToken
         });
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        await _factory.MarkProfileReadyAsync(body.UserId!, "Candidate");
     }
 
     private static async Task AuthorizeAsAdminAsync(HttpClient client)
