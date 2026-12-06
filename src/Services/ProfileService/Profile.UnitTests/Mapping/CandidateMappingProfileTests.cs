@@ -14,4 +14,27 @@ public class CandidateMappingProfileTests
 
         response.HasPhoneNumber.Should().BeFalse();
     }
+
+    [Fact]
+    public void MapCandidateProfile_WithProject_MapsProjectDto()
+    {
+        var profile = new Profile.API.Entities.CandidateProfile
+        {
+            Projects = new List<Profile.API.Entities.Project>
+            {
+                new()
+                {
+                    Name = "Portfolio",
+                    Description = "Personal website",
+                    RepositoryLink = "https://example.com"
+                }
+            }
+        };
+
+        var result = TestHelpers.CreateMapper().Map<CandidateProfileDto>(profile);
+
+        result.Projects.Should().ContainSingle()
+            .Which.Description.Should().Be("Personal website");
+        result.Projects[0].RepositoryUrl.Should().Be("https://example.com");
+    }
 }

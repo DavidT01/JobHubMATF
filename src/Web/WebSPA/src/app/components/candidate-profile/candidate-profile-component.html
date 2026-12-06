@@ -373,7 +373,10 @@
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="full-width">
                       <mat-label>Description</mat-label>
-                      <textarea matInput formControlName="description" rows="3"></textarea>
+                      <textarea matInput required formControlName="description" rows="3"></textarea>
+                      @if (projCtrl.get('description')?.hasError('required') && projCtrl.get('description')?.touched) {
+                        <mat-error>Description is required.</mat-error>
+                      }
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="full-width">
                       <mat-label>Repository URL</mat-label>

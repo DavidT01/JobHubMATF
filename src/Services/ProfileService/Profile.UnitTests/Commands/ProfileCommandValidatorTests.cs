@@ -89,5 +89,14 @@ namespace Profile.UnitTests.Commands
             project.IsValid.Should().BeFalse();
             language.IsValid.Should().BeFalse();
         }
+
+        [Fact]
+        public void ProjectValidator_EmptyDescription_ReturnsError()
+        {
+            var result = new ProjectDtoValidator().Validate(new ProjectDto("Portfolio", "", null));
+
+            result.IsValid.Should().BeFalse();
+            result.Errors.Should().Contain(error => error.PropertyName == nameof(ProjectDto.Description));
+        }
     }
 }
