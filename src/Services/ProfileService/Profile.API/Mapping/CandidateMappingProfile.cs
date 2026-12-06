@@ -47,6 +47,7 @@ namespace Profile.API.Mapping
             CreateMap<CandidateProfileDto, CandidateProfileResponse>()
                 .ForMember(dest => dest.ProfileId, opt => opt.MapFrom(src => src.Id.ToString()))
                 .ForMember(dest => dest.PictureUrl, opt => opt.Condition(src => src.PictureUrl is not null))
+                .ForMember(dest => dest.PhoneNumber, opt => opt.Condition(src => src.PhoneNumber is not null))
                 .ForMember(dest => dest.GithubUrl, opt => opt.Condition(src => src.GithubUrl is not null))
                 .ForMember(dest => dest.GitlabUrl, opt => opt.Condition(src => src.GitlabUrl is not null))
                 .ForMember(dest => dest.LinkedInUrl, opt => opt.Condition(src => src.LinkedInUrl is not null));

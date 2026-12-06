@@ -77,7 +77,7 @@ message CandidateProfileResponse {
   string first_name = 3;
   string last_name = 4;
   string email = 5;
-  string phone_number = 6;
+  optional string phone_number = 6;
   string location = 7;
   repeated Education education = 8;
   repeated Experience experience = 9;
