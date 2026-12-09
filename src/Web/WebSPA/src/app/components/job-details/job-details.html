@@ -12,6 +12,12 @@
     <p class="error-text" role="alert">{{ error() }}</p>
   } @else if (job()) {
     <app-page-header [title]="job()!.title" [subtitle]="locationLabel(job()!)">
+      @if (auth.isLoggedIn() && job()!.companyId) {
+        <a mat-stroked-button [routerLink]="['/profile/company/by-id', job()!.companyId]">
+          <mat-icon>business</mat-icon>
+          Company profile
+        </a>
+      }
       @if (isOwner()) {
         <a mat-stroked-button [routerLink]="['/recruitment-processes', job()!.id]">
           <mat-icon>account_tree</mat-icon>

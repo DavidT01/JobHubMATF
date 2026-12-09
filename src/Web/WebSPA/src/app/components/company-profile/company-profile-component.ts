@@ -37,6 +37,7 @@ export class CompanyProfileComponent implements OnInit {
   private profileService = inject(CompanyProfileService);
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
+  private currentUserId = '';
   public apiUrl = environment.profileApiUrl;
 
   profileData = signal<CompanyProfileDto | null>(null);
@@ -56,7 +57,14 @@ export class CompanyProfileComponent implements OnInit {
     this.authService.me().subscribe({
       next: user => {
         // "me" (or the user's own id) opens the editable profile; any other id is read-only.
+        this.currentUserId = user.id;
+        const profileId = this.route.snapshot.paramMap.get('profileId');
         const requested = this.route.snapshot.paramMap.get('userId');
+        if (profileId) {
+          this.loadProfile(profileId);
+          return;
+        }
+
         this.userId = !requested || requested === 'me' ? user.id : requested;
         this.isOwner.set(this.userId === user.id);
         this.loadProfile();
@@ -77,10 +85,16 @@ export class CompanyProfileComponent implements OnInit {
     })
   }
 
-  loadProfile(): void {
-    this.profileService.getProfile(this.userId).subscribe({
+  loadProfile(profileId?: string): void {
+    const request = profileId
+      ? this.profileService.getProfileById(profileId)
+      : this.profileService.getProfile(this.userId);
+
+    request.subscribe({
       next: (data) => {
         this.profileData.set(data);
+        this.userId = data.userId;
+        this.isOwner.set(data.userId === this.currentUserId);
         this.form.patchValue(data);
         this.isLoading.set(false);
       },

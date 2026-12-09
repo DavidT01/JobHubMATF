@@ -18,6 +18,10 @@ export class CompanyProfileService {
     return this.http.get<CompanyProfileDto>(`${this.api}/${userId}`);
   }
 
+  getProfileById(profileId: string): Observable<CompanyProfileDto> {
+    return this.http.get<CompanyProfileDto>(`${this.api}/by-id/${profileId}`);
+  }
+
   /** The signed-in employer's company. Jobs reference it by the profile id, not the user id. */
   getMine(): Observable<CompanyProfileDto> {
     return this.currentUser.getUserId().pipe(switchMap(userId => this.getProfile(userId)));
