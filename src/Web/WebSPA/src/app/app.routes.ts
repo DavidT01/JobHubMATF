@@ -61,6 +61,12 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'profile/company/by-id/:profileId',
+    loadComponent: () => import('./components/company-profile/company-profile-component')
+      .then(c => c.CompanyProfileComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'profile/company/:userId',
     loadComponent: () => import('./components/company-profile/company-profile-component')
       .then(c => c.CompanyProfileComponent),

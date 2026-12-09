@@ -28,7 +28,16 @@
         <mat-card appearance="outlined" class="job-card clickable-card" (click)="openDetails(job.id)">
           <mat-card-header>
             <mat-card-title>{{ job.title }}</mat-card-title>
-            <mat-card-subtitle>{{ job.companyName }}{{ job.city ? ' · ' + job.city : '' }}</mat-card-subtitle>
+            <mat-card-subtitle>
+              @if (session.role()) {
+                <a class="company-link"
+                   [routerLink]="['/profile/company/by-id', job.companyId]"
+                   (click)="$event.stopPropagation()">{{ job.companyName }}</a>
+              } @else {
+                {{ job.companyName }}
+              }
+              {{ job.city ? ' · ' + job.city : '' }}
+            </mat-card-subtitle>
           </mat-card-header>
           @if (session.role() === 'Candidate') {
             <button
