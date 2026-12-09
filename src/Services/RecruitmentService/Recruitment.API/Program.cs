@@ -9,6 +9,7 @@ using Scalar.AspNetCore;
 using MediatR;
 using FluentValidation;
 using JobHub.Grpc.Contracts.Profile;
+using JobHub.Grpc.Contracts.Catalog;
 using Recruitment.API.Features.Behaviors;
 using System.Reflection;
 using Recruitment.API.Infrastructure;
@@ -70,7 +71,14 @@ builder.Services.AddGrpcClient<CandidateProfileGrpcService.CandidateProfileGrpcS
         ?? throw new InvalidOperationException("gRPC Profile API address is not configured.");
     options.Address = new Uri(profileAddress);
 });
+builder.Services.AddGrpcClient<CatalogJobGrpcService.CatalogJobGrpcServiceClient>(options =>
+{
+    var catalogAddress = builder.Configuration["GrpcServices:CatalogApi"]
+        ?? throw new InvalidOperationException("gRPC Catalog API address is not configured.");
+    options.Address = new Uri(catalogAddress);
+});
 builder.Services.AddScoped<IProfileServiceClient, ProfileServiceClient>();
+builder.Services.AddScoped<ICatalogJobReader, CatalogJobReader>();
 builder.Services.AddScoped<IRecruitmentAuthorization, RecruitmentAuthorization>();
 
 builder.Services.AddMediatR(cfg =>

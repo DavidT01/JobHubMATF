@@ -26,8 +26,6 @@ export class RecruitmentProcessComponent implements OnInit {
   private dialog = inject(MatDialog);
 
   jobId: string = '';
-  companyId: string = '';
-
   process = signal<RecruitmentProcessDto | null>(null);
   loading = signal<boolean>(true);
   error = signal<string | null>(null);
@@ -63,7 +61,7 @@ export class RecruitmentProcessComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    const command: CreateProcessCommandDto = { companyId: this.companyId, jobId: this.jobId };
+    const command: CreateProcessCommandDto = { jobId: this.jobId };
 
     this.recruitmentService.createProcess(command).pipe(
       finalize(() => this.loading.set(false))

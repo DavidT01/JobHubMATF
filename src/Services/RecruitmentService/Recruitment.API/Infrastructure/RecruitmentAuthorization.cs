@@ -8,9 +8,29 @@ namespace Recruitment.API.Infrastructure;
 public sealed class RecruitmentAuthorization(
     IHttpContextAccessor httpContextAccessor,
     RecruitmentContext context,
-    IProfileServiceClient profileClient) : IRecruitmentAuthorization
+    IProfileServiceClient profileClient,
+    ICatalogJobReader catalogJobReader) : IRecruitmentAuthorization
 {
     private ClaimsPrincipal User => httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal();
+
+    public async Task<Guid> EnsureJobOwnerAsync(string jobId, CancellationToken cancellationToken)
+    {
+        var job = await catalogJobReader.GetJobAsync(jobId, cancellationToken)
+            ?? throw new RecruitmentNotFoundException($"Job {jobId} was not found.");
+
+        if (User.IsInRole("Admin"))
+        {
+            return job.CompanyId;
+        }
+
+        var currentCompanyId = await GetCurrentCompanyIdAsync(cancellationToken);
+        if (currentCompanyId != job.CompanyId)
+        {
+            throw new RecruitmentForbiddenException();
+        }
+
+        return job.CompanyId;
+    }
 
     public async Task EnsureCompanyAsync(Guid companyId, CancellationToken cancellationToken)
     {
@@ -43,7 +63,7 @@ public sealed class RecruitmentAuthorization(
             .Where(process => process.JobId == jobId)
             .Select(process => (Guid?)process.CompanyId)
             .SingleOrDefaultAsync(cancellationToken)
-            ?? throw new RecruitmentValidationException($"Recruitment process for job {jobId} was not found.");
+            ?? throw new RecruitmentNotFoundException($"Recruitment process for job {jobId} was not found.");
 
         await EnsureCompanyAsync(companyId, cancellationToken);
     }

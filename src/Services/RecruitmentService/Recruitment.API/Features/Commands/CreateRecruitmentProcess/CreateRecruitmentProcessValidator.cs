@@ -6,7 +6,6 @@ namespace Recruitment.API.Features.Commands.CreateRecruitmentProcess
     {
         public CreateRecruitmentProcessValidator()
         {
-            RuleFor(x => x.CompanyId).NotEmpty();
             RuleFor(x => x.JobId)
                 .NotEmpty()
                 .Length(24)

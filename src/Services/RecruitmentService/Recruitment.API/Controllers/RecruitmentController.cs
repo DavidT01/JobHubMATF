@@ -6,6 +6,7 @@ using Recruitment.API.Features.Commands.CreateRecruitmentProcess;
 using Recruitment.API.Features.Commands.UpdateSelectionRounds;
 using Recruitment.API.Features.Queries.GetProcessByJobId;
 using Recruitment.API.Infrastructure;
+using Recruitment.API.Exceptions;
 
 namespace Recruitment.API.Controllers
 {
@@ -30,9 +31,19 @@ namespace Recruitment.API.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> CreateProcess([FromBody] CreateRecruitmentProcessCommand command)
         {
-            await authorization.EnsureCompanyAsync(command.CompanyId, HttpContext.RequestAborted);
+            var companyId = await authorization.EnsureJobOwnerAsync(command.JobId, HttpContext.RequestAborted);
+            command.CompanyId = companyId;
+
+            if (await mediator.Send(new GetProcessByJobIdQuery(command.JobId)) is not null)
+            {
+                throw new RecruitmentConflictException($"Recruitment process for job {command.JobId} already exists.");
+            }
+
             logger.LogInformation("Received CreateProcess request for JobId {JobId}", command.JobId);
             var processId = await mediator.Send(command);
             return CreatedAtAction(nameof(GetProcessByJobId), new { jobId = command.JobId }, new { Id = processId });

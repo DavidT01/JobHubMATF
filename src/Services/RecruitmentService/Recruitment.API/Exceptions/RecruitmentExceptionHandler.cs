@@ -18,6 +18,24 @@ namespace Recruitment.API.Exceptions
                 details.Detail = "One or more recruitment validation errors occurred.";
                 details.Extensions.Add("errors", validationException.Errors);
             }
+            else if (exception is RecruitmentNotFoundException)
+            {
+                details.Status = StatusCodes.Status404NotFound;
+                details.Title = "Recruitment Resource Not Found";
+                details.Detail = exception.Message;
+            }
+            else if (exception is RecruitmentConflictException)
+            {
+                details.Status = StatusCodes.Status409Conflict;
+                details.Title = "Recruitment Resource Conflict";
+                details.Detail = exception.Message;
+            }
+            else if (exception is RecruitmentDependencyUnavailableException)
+            {
+                details.Status = StatusCodes.Status503ServiceUnavailable;
+                details.Title = "Recruitment Dependency Unavailable";
+                details.Detail = exception.Message;
+            }
             else if (exception is RecruitmentForbiddenException)
             {
                 details.Status = StatusCodes.Status403Forbidden;
