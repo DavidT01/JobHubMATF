@@ -19,7 +19,7 @@ public sealed class ActivateCandidateProgressCommandHandlerTests
     {
         using var context = TestHelpers.CreateDbContext();
         var mapper = TestHelpers.CreateMapper();
-        var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = JobId };
+        var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = JobId, Active = true };
         var round = new SelectionRound { RecruitmentProcessId = process.Id, Title = "Screening", Index = 0 };
         process.Rounds.Add(round);
         context.Processes.Add(process);
@@ -50,7 +50,7 @@ public sealed class ActivateCandidateProgressCommandHandlerTests
     {
         using var context = TestHelpers.CreateDbContext();
         var mapper = TestHelpers.CreateMapper();
-        var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = JobId };
+        var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = JobId, Active = true };
         var round = new SelectionRound { RecruitmentProcessId = process.Id, Title = "Screening", Index = 0 };
         process.Rounds.Add(round);
         var candidateId = Guid.NewGuid();

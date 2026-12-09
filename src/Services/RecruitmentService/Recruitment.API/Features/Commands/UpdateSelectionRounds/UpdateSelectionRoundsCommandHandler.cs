@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Recruitment.API.Data;
 using Recruitment.API.Entities;
+using Recruitment.API.Exceptions;
 
 namespace Recruitment.API.Features.Commands.UpdateSelectionRounds
 {
@@ -17,10 +18,43 @@ namespace Recruitment.API.Features.Commands.UpdateSelectionRounds
             if (process == null)
             {
                 logger.LogWarning("Recruitment process {ProcessId} was not found while updating selection rounds.", request.ProcessId);
-                return false;
+                throw new RecruitmentNotFoundException($"Recruitment process {request.ProcessId} was not found.");
             }
 
             var requestIds = request.Rounds.Where(r => r.Id.HasValue).Select(r => r.Id!.Value).ToList();
+            if (requestIds.Distinct().Count() != requestIds.Count)
+            {
+                throw new RecruitmentConflictException("Selection round identifiers must be unique.");
+            }
+
+            if (requestIds.Any(id => process.Rounds.All(round => round.Id != id)))
+            {
+                throw new RecruitmentConflictException("A selection round from another recruitment process cannot be updated.");
+            }
+
+            var hasProgress = await context.Progresses
+                .AnyAsync(progress => progress.RecruitmentProcessId == process.Id, cancellationToken);
+            var hasInterviews = await context.InterviewSchedules
+                .AnyAsync(schedule => schedule.SelectionRound!.RecruitmentProcessId == process.Id, cancellationToken);
+
+            var existingIds = process.Rounds.Select(round => round.Id).ToHashSet();
+            var removedRound = process.Rounds.Any(round => !requestIds.Contains(round.Id));
+            var addedRound = request.Rounds.Any(round => !round.Id.HasValue);
+            var reorderedRound = request.Rounds
+                .Where(round => round.Id.HasValue)
+                .Any(round =>
+                {
+                    var existing = process.Rounds.SingleOrDefault(item => item.Id == round.Id);
+                    return existing is not null && existing.Index != round.OrderIndex;
+                });
+
+            var changesStructure = removedRound || addedRound || reorderedRound;
+            if (changesStructure && (process.Active || hasProgress || hasInterviews))
+            {
+                throw new RecruitmentConflictException(
+                    "Selection round structure cannot be changed after the process is activated or used.");
+            }
+
             var toRemove = process.Rounds.Where(r => !requestIds.Contains(r.Id)).ToList();
             context.Rounds.RemoveRange(toRemove);
 

@@ -13,6 +13,9 @@ public class UpdateSelectionRoundsCommandValidator : AbstractValidator<UpdateSel
         RuleFor(command => command.Rounds)
             .Must(HaveUniqueTitles)
             .WithMessage("Selection round titles must be unique within a recruitment process.");
+        RuleFor(command => command.Rounds)
+            .Must(HaveUniqueOrderIndexes)
+            .WithMessage("Selection round order indexes must be unique within a recruitment process.");
     }
 
     private static bool HaveUniqueTitles(IEnumerable<SelectionRoundInsertDto> rounds)
@@ -20,6 +23,14 @@ public class UpdateSelectionRoundsCommandValidator : AbstractValidator<UpdateSel
         return rounds
             .Select(round => round.Title?.Trim() ?? string.Empty)
             .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count() == rounds.Count();
+    }
+
+    private static bool HaveUniqueOrderIndexes(IEnumerable<SelectionRoundInsertDto> rounds)
+    {
+        return rounds
+            .Select(round => round.OrderIndex)
+            .Distinct()
             .Count() == rounds.Count();
     }
 }

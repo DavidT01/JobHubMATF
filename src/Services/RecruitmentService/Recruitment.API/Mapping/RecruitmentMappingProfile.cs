@@ -15,7 +15,8 @@ namespace Recruitment.API.Mapping
         {
             CreateMap<SelectionRound, SelectionRoundDto>()
                 .ForMember(dest => dest.OrderIndex, opt => opt.MapFrom(src => src.Index));
-            CreateMap<RecruitmentProcess, RecruitmentProcessDto>();
+            CreateMap<RecruitmentProcess, RecruitmentProcessDto>()
+                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Active));
             CreateMap<CreateRecruitmentProcessCommand, RecruitmentProcess>();
             CreateMap<SelectionRoundDto, SelectionRound>().ForMember(dest => dest.Index, opt => opt.MapFrom(src => src.OrderIndex));
             CreateMap<SelectionRoundInsertDto, SelectionRound>().ForMember(dest => dest.Index, opt => opt.MapFrom(src => src.OrderIndex));

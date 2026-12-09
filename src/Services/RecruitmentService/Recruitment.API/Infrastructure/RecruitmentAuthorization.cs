@@ -57,6 +57,17 @@ public sealed class RecruitmentAuthorization(
         await EnsureCompanyAsync(companyId, cancellationToken);
     }
 
+    public async Task EnsureJobOwnerByProcessIdAsync(Guid processId, CancellationToken cancellationToken)
+    {
+        var jobId = await context.Processes
+            .Where(process => process.Id == processId)
+            .Select(process => process.JobId)
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new RecruitmentNotFoundException($"Recruitment process {processId} was not found.");
+
+        await EnsureJobOwnerAsync(jobId, cancellationToken);
+    }
+
     public async Task EnsureProcessOwnerByJobIdAsync(string jobId, CancellationToken cancellationToken)
     {
         var companyId = await context.Processes
