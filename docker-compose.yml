@@ -88,6 +88,7 @@ services:
       DatabaseSettings__ConnectionString: mongodb://mongo:27017
       RedisSettings__ConnectionString: redis:6379
       GrpcServices__ProfileApi: http://profile-api:8081
+      GrpcServices__CatalogApi: http://catalog-api:8081
       Cors__AllowedOrigin: http://localhost:4200
     depends_on:
       mongo:
@@ -136,6 +137,7 @@ services:
       Kestrel__Endpoints__Grpc__Url: http://+:8081
       Kestrel__Endpoints__Grpc__Protocols: Http2
       GrpcServices__ProfileApi: http://profile-api:8081
+      GrpcServices__CatalogApi: http://catalog-api:8081
       Outbox__Enabled: "true"
       Outbox__ConnectionUri: amqp://guest:guest@rabbitmq:5672/
       Outbox__AllowInsecureAmqp: "true"
