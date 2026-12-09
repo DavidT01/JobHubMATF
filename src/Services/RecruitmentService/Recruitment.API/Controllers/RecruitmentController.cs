@@ -7,6 +7,7 @@ using Recruitment.API.Features.Commands.UpdateSelectionRounds;
 using Recruitment.API.Features.Queries.GetProcessByJobId;
 using Recruitment.API.Infrastructure;
 using Recruitment.API.Exceptions;
+using Recruitment.API.Features.Commands.ActivateRecruitmentProcess;
 
 namespace Recruitment.API.Controllers
 {
@@ -60,6 +61,21 @@ namespace Recruitment.API.Controllers
             logger.LogInformation("Received UpdateRounds request for ProcessId {ProcessId}", processId);
             var success = await mediator.Send(new UpdateSelectionRoundsCommand { ProcessId = processId, Rounds = rounds });
             return success ? NoContent() : NotFound("Process not found");
+        }
+
+        [Authorize(Policy = "EmployerOrAdmin")]
+        [HttpPost("{processId}/activate")]
+        [ProducesResponseType(typeof(RecruitmentProcessDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> ActivateProcess(Guid processId)
+        {
+            await authorization.EnsureJobOwnerByProcessIdAsync(processId, HttpContext.RequestAborted);
+            var process = await mediator.Send(
+                new ActivateRecruitmentProcessCommand(processId),
+                HttpContext.RequestAborted);
+            return Ok(process);
         }
     }
 }

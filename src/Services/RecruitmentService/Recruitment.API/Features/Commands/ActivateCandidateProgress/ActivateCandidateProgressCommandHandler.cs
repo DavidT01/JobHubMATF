@@ -29,6 +29,16 @@ public sealed class ActivateCandidateProgressCommandHandler(
             throw new RecruitmentValidationException($"Recruitment process for job {jobId} was not found.");
         }
 
+        if (!process.Active)
+        {
+            throw new RecruitmentConflictException($"Recruitment process for job {jobId} is not active.");
+        }
+
+        if (!process.Rounds.Any())
+        {
+            throw new RecruitmentConflictException($"Recruitment process for job {jobId} has no selection rounds.");
+        }
+
         var existingProgress = await context.Progresses
             .SingleOrDefaultAsync(item => item.CandidateProfileId == request.CandidateProfileId
                 && item.RecruitmentProcessId == process.Id, cancellationToken);
