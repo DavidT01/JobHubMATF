@@ -1,5 +1,9 @@
 <h2 mat-dialog-title>Edit selection rounds</h2>
 <mat-dialog-content>
+  @if (error()) {
+    <p class="error-text" role="alert">{{ error() }}</p>
+  }
+
   <form [formGroup]="form">
     <div formArrayName="rounds" class="rounds-list" cdkDropList (cdkDropListDropped)="drop($event)">
       <div *ngFor="let roundCtrl of rounds.controls; let i = index" [formGroupName]="i" class="round-item" cdkDrag>
@@ -11,7 +15,7 @@
             <mat-icon class="drag-icon">drag_indicator</mat-icon>
             <span class="round-number">Round {{ i + 1 }}</span>
           </div>
-          <button mat-icon-button color="warn" (click)="removeRound(i)" type="button">
+          <button mat-icon-button color="warn" (click)="removeRound(i)" type="button" [disabled]="data.isActive">
             <mat-icon>delete</mat-icon>
           </button>
         </div>
@@ -27,7 +31,9 @@
 
       </div>
     </div>
-    <button mat-stroked-button color="primary" type="button" (click)="addRound()">Add round</button>
+    @if (!data.isActive) {
+      <button mat-stroked-button color="primary" type="button" (click)="addRound()">Add round</button>
+    }
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">

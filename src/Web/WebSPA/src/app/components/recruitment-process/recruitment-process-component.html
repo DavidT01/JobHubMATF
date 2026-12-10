@@ -2,6 +2,11 @@
   <app-page-header title="Recruitment process" subtitle="Selection rounds and candidates for this job">
     @if (!loading() && process()) {
       <button mat-flat-button type="button" (click)="editRounds()">Edit rounds</button>
+      @if (!process()!.isActive) {
+        <button mat-flat-button type="button" (click)="activateProcess()" [disabled]="activating() || process()!.rounds.length === 0">
+          {{ activating() ? 'Activating...' : 'Activate process' }}
+        </button>
+      }
     }
   </app-page-header>
 
