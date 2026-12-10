@@ -28,6 +28,7 @@ export class RecruitmentProcessComponent implements OnInit {
   jobId: string = '';
   process = signal<RecruitmentProcessDto | null>(null);
   loading = signal<boolean>(true);
+  activating = signal<boolean>(false);
   error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -71,10 +72,29 @@ export class RecruitmentProcessComponent implements OnInit {
     });
   }
 
+  activateProcess(): void {
+    const process = this.process();
+    if (!process || process.isActive) return;
+
+    this.activating.set(true);
+    this.error.set(null);
+
+    this.recruitmentService.activateProcess(process.id).pipe(
+      finalize(() => this.activating.set(false))
+    ).subscribe({
+      next: activated => this.process.set(activated),
+      error: (error: unknown) => this.error.set(this.resolveErrorMessage(error))
+    });
+  }
+
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       switch (error.status) {
         case 400: return 'The recruitment process request is invalid.';
+        case 403: return 'You do not have permission to manage this recruitment process.';
+        case 404: return 'The job or recruitment process could not be found.';
+        case 409: return 'The recruitment process could not be changed because it is already in use.';
+        case 503: return 'The recruitment service or a required service is temporarily unavailable.';
         case 0: return 'We could not reach the recruitment service. Please try again.';
       }
     }
@@ -87,7 +107,7 @@ export class RecruitmentProcessComponent implements OnInit {
 
     const dialogRef = this.dialog.open(RoundEditorDialogComponent, {
       width: '600px',
-      data: { processId: p.id, rounds: p.rounds }
+      data: { processId: p.id, rounds: p.rounds, isActive: p.isActive }
     });
 
     dialogRef.afterClosed().subscribe(result => {

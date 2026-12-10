@@ -35,6 +35,10 @@ export class RecruitmentProcessService {
     return this.http.post<string>(this.apiUrl, command);
   }
 
+  activateProcess(processId: string): Observable<RecruitmentProcessDto> {
+    return this.http.post<RecruitmentProcessDto>(`${this.apiUrl}/${processId}/activate`, null);
+  }
+
   updateRounds(processId: string, rounds: SelectionRoundDto[]): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${processId}/rounds`, rounds);
   }
