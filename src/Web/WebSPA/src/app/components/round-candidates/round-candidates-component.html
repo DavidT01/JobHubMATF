@@ -32,6 +32,11 @@
               <button mat-button type="button" class="danger" (click)="cancelInterview(candidate.candidateProfileId, schedule.id)">Cancel interview</button>
             }
             <button mat-flat-button type="button" (click)="openCandidateEvaluation(candidate.candidateProfileId)">Evaluate</button>
+            <button mat-button type="button"
+                    (click)="advanceCandidate(candidate)"
+                    [disabled]="advancing()[candidate.candidateProfileId]">
+              {{ advancing()[candidate.candidateProfileId] ? 'Moving...' : 'Move to next round' }}
+            </button>
             <button mat-button type="button" class="danger" (click)="rejectCandidate(candidate)">Reject</button>
             <button mat-flat-button type="button" class="hire" (click)="hireCandidate(candidate)">Hire</button>
           </mat-card-actions>
