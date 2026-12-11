@@ -28,6 +28,12 @@ namespace Recruitment.API.Features.Commands.AdvanceCandidate
                 throw new RecruitmentValidationException($"Recruitment process {request.RecruitmentProcessId} not found");
             }
 
+            if (!process.Active)
+            {
+                throw new RecruitmentConflictException(
+                    $"Recruitment process {request.RecruitmentProcessId} is not active.");
+            }
+
             if (!await _profileServiceClient.ValidateCandidateProfileAsync(request.CandidateProfileId, cancellationToken))
             {
                 logger.LogWarning("Candidate profile {CandidateProfileId} not found while advancing candidate.", request.CandidateProfileId);

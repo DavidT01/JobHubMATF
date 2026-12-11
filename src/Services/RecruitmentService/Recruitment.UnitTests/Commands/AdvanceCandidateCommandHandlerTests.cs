@@ -33,7 +33,7 @@ namespace Recruitment.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             var mapper = TestHelpers.CreateMapper();
-                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234567" };
+                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234567", Active = true };
             var round1 = new SelectionRound { RecruitmentProcessId = process.Id, Title = "R1", Index = 0 };
             var round2 = new SelectionRound { RecruitmentProcessId = process.Id, Title = "R2", Index = 1 };
             process.Rounds.Add(round1);
@@ -63,7 +63,7 @@ namespace Recruitment.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             var mapper = TestHelpers.CreateMapper();
-                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234568" };
+                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234568", Active = true };
             var round1 = new SelectionRound { RecruitmentProcessId = process.Id, Title = "R1", Index = 0 };
             var round2 = new SelectionRound { RecruitmentProcessId = process.Id, Title = "R2", Index = 1 };
             process.Rounds.Add(round1);
@@ -103,7 +103,7 @@ namespace Recruitment.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             var mapper = TestHelpers.CreateMapper();
-                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234569" };
+                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef01234569", Active = true };
             var round1 = new SelectionRound { RecruitmentProcessId = process.Id, Title = "R1", Index = 0 };
             process.Rounds.Add(round1);
             context.Processes.Add(process);
@@ -140,7 +140,7 @@ namespace Recruitment.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             var mapper = TestHelpers.CreateMapper();
-                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef0123456a" };
+                var process = new RecruitmentProcess { CompanyId = Guid.NewGuid(), JobId = "0123456789abcdef0123456a", Active = true };
             context.Processes.Add(process);
             await context.SaveChangesAsync();
 
@@ -167,6 +167,43 @@ namespace Recruitment.UnitTests.Commands
             var act = () => handler.Handle(command, CancellationToken.None);
 
             await act.Should().ThrowAsync<RecruitmentValidationException>();
+        }
+
+        [Fact]
+        public async Task Handle_InactiveProcess_ThrowsConflictException()
+        {
+            using var context = TestHelpers.CreateDbContext();
+            var mapper = TestHelpers.CreateMapper();
+            var process = new RecruitmentProcess
+            {
+                CompanyId = Guid.NewGuid(),
+                JobId = "0123456789abcdef0123456b",
+                Active = false
+            };
+            var round = new SelectionRound
+            {
+                RecruitmentProcessId = process.Id,
+                Title = "Screening",
+                Index = 0
+            };
+            process.Rounds.Add(round);
+            context.Processes.Add(process);
+            await context.SaveChangesAsync();
+
+            var handler = new AdvanceCandidateCommandHandler(
+                context,
+                mapper,
+                Mock.Of<IProfileServiceClient>(),
+                NullLogger<AdvanceCandidateCommandHandler>.Instance);
+            var command = new AdvanceCandidateCommand
+            {
+                CandidateProfileId = Guid.NewGuid(),
+                RecruitmentProcessId = process.Id
+            };
+
+            var act = () => handler.Handle(command, CancellationToken.None);
+
+            await act.Should().ThrowAsync<RecruitmentConflictException>();
         }
     }
 }

@@ -30,6 +30,7 @@ export class RoundCandidatesComponent implements OnInit {
   readonly candidates = signal<CandidateProgressDto[]>([]);
   readonly schedules = signal<Record<string, InterviewScheduleDto>>({});
   readonly loading = signal(true);
+  readonly advancing = signal<Record<string, boolean>>({});
   readonly error = signal<string | null>(null);
   private selectionRoundId = '';
   protected jobId = '';
@@ -119,6 +120,26 @@ export class RoundCandidatesComponent implements OnInit {
     });
   }
 
+  advanceCandidate(candidate: CandidateProgressDto): void {
+    this.error.set(null);
+    this.advancing.update(states => ({ ...states, [candidate.candidateProfileId]: true }));
+
+    this.recruitmentService.advanceCandidate({
+      candidateProfileId: candidate.candidateProfileId,
+      recruitmentProcessId: candidate.recruitmentProcessId
+    }).pipe(
+      finalize(() => this.advancing.update(states => ({
+        ...states,
+        [candidate.candidateProfileId]: false
+      })))
+    ).subscribe({
+      next: () => this.loadCandidates(),
+      error: (error: unknown) => {
+        this.error.set(this.resolveAdvanceError(error));
+      }
+    });
+  }
+
   private loadCandidates(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -149,5 +170,19 @@ export class RoundCandidatesComponent implements OnInit {
   private replaceCandidate(progress: CandidateProgressDto): void {
     this.candidates.update(candidates => candidates.map(candidate =>
       candidate.id === progress.id ? progress : candidate));
+  }
+
+  private resolveAdvanceError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 400: return 'The candidate or recruitment process could not be found.';
+        case 403: return 'You do not have permission to advance this candidate.';
+        case 404: return 'The candidate or recruitment process could not be found.';
+        case 409: return 'The recruitment process is inactive or the candidate is no longer in progress.';
+        case 503: return 'The recruitment service is temporarily unavailable.';
+        case 0: return 'We could not confirm whether the candidate moved to the next round.';
+      }
+    }
+    return 'Could not advance the candidate. Please try again.';
   }
 }
