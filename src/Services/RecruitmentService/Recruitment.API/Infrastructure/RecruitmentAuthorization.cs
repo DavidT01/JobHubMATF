@@ -101,32 +101,6 @@ public sealed class RecruitmentAuthorization(
         await EnsureCompanyAsync(companyId, cancellationToken);
     }
 
-    public async Task EnsureEvaluationOwnerAsync(Guid candidateProfileId, CancellationToken cancellationToken)
-    {
-        if (User.IsInRole("Candidate"))
-        {
-            await EnsureCandidateOwnsProfileAsync(candidateProfileId, cancellationToken);
-            return;
-        }
-
-        var companyId = await context.Evaluations
-            .Where(evaluation => evaluation.CandidateProfileId == candidateProfileId)
-            .Select(evaluation => (Guid?)evaluation.SelectionRound!.RecruitmentProcess!.CompanyId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        companyId ??= await context.Progresses
-            .Where(progress => progress.CandidateProfileId == candidateProfileId)
-            .Select(progress => (Guid?)progress.RecruitmentProcess!.CompanyId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (!companyId.HasValue)
-        {
-            throw new RecruitmentForbiddenException();
-        }
-
-        await EnsureCompanyAsync(companyId.Value, cancellationToken);
-    }
-
     public async Task EnsureCandidateOwnsProfileAsync(Guid candidateProfileId, CancellationToken cancellationToken)
     {
         if (User.IsInRole("Admin"))
