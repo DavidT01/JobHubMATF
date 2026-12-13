@@ -7,6 +7,7 @@ public sealed record CandidateProgressLifecycleEvent(
     string EventType,
     int SchemaVersion,
     Guid CandidateProgressId,
+    Guid? ApplicationId,
     Guid CandidateProfileId,
     string? CandidateUserId,
     Guid RecruitmentProcessId,
@@ -31,7 +32,7 @@ public sealed record CandidateProgressLifecycleEvent(
 
     private static CandidateProgressLifecycleEvent Create(
         CandidateProgress progress, string jobId, string eventType, string? candidateUserId) => new(
-        Guid.NewGuid(), eventType, 1, progress.Id, progress.CandidateProfileId, candidateUserId,
+        Guid.NewGuid(), eventType, 1, progress.Id, progress.ApplicationId, progress.CandidateProfileId, candidateUserId,
         progress.RecruitmentProcessId, jobId, progress.Status.ToString(), progress.CurrentSelectionRoundId,
         DateTimeOffset.UtcNow);
 }

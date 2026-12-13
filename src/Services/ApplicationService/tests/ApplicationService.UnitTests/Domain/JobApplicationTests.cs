@@ -140,6 +140,7 @@ public sealed class JobApplicationTests
         {
             (ApplicationStatus.Submitted, ApplicationStatus.InReview),
             (ApplicationStatus.Submitted, ApplicationStatus.Rejected),
+            (ApplicationStatus.Submitted, ApplicationStatus.Accepted),
             (ApplicationStatus.InReview, ApplicationStatus.Interview),
             (ApplicationStatus.InReview, ApplicationStatus.Accepted),
             (ApplicationStatus.InReview, ApplicationStatus.Rejected),

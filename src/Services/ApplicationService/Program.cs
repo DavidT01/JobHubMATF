@@ -27,6 +27,7 @@ builder.Services.AddApplicationLayer(builder.Configuration);
 builder.Services.AddApplicationInfrastructure(builder.Configuration);
 builder.Services.AddApplicationPersistence(builder.Configuration);
 builder.Services.AddOutboxMessaging(builder.Configuration);
+builder.Services.AddRecruitmentStatusMessaging(builder.Configuration);
 
 var app = builder.Build();
 
