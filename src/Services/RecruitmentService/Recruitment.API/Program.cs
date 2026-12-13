@@ -15,12 +15,15 @@ using System.Reflection;
 using Recruitment.API.Infrastructure;
 using Recruitment.API.Infrastructure.Messaging;
 using Recruitment.API.Services.GrpcServices;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddCors(options =>
 {
