@@ -12,6 +12,24 @@
   gap: 8px;
 }
 
+.candidate-profile {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 12px;
+}
+
+.candidate-profile span {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.candidate-profile strong {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
 .danger {
   color: var(--mat-sys-error);
 }

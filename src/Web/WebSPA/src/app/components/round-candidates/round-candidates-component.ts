@@ -101,23 +101,49 @@ export class RoundCandidatesComponent implements OnInit {
   }
 
   rejectCandidate(candidate: CandidateProgressDto): void {
-    this.recruitmentService.rejectCandidate({
-      candidateProfileId: candidate.candidateProfileId,
-      recruitmentProcessId: candidate.recruitmentProcessId
-    }).subscribe({
-      next: progress => this.replaceCandidate(progress),
-      error: () => this.error.set('Could not reject the candidate.')
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        message: 'Reject this candidate? This ends their participation in the recruitment process.',
+        confirmLabel: 'Reject candidate'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+
+      this.recruitmentService.rejectCandidate({
+        candidateProfileId: candidate.candidateProfileId,
+        recruitmentProcessId: candidate.recruitmentProcessId
+      }).subscribe({
+        next: progress => this.replaceTerminalCandidate(progress),
+        error: () => this.error.set('Could not reject the candidate.')
+      });
     });
   }
 
   hireCandidate(candidate: CandidateProgressDto): void {
-    this.recruitmentService.hireCandidate({
-      candidateProfileId: candidate.candidateProfileId,
-      recruitmentProcessId: candidate.recruitmentProcessId
-    }).subscribe({
-      next: progress => this.replaceCandidate(progress),
-      error: () => this.error.set('Could not mark the candidate as hired.')
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        message: 'Mark this candidate as hired? This ends their recruitment process.',
+        confirmLabel: 'Mark as hired'
+      }
     });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+
+      this.recruitmentService.hireCandidate({
+        candidateProfileId: candidate.candidateProfileId,
+        recruitmentProcessId: candidate.recruitmentProcessId
+      }).subscribe({
+        next: progress => this.replaceTerminalCandidate(progress),
+        error: () => this.error.set('Could not mark the candidate as hired.')
+      });
+    });
+  }
+
+  isInProgress(candidate: CandidateProgressDto): boolean {
+    return candidate.status === 'InProgress';
   }
 
   advanceCandidate(candidate: CandidateProgressDto): void {
@@ -167,9 +193,9 @@ export class RoundCandidatesComponent implements OnInit {
     });
   }
 
-  private replaceCandidate(progress: CandidateProgressDto): void {
-    this.candidates.update(candidates => candidates.map(candidate =>
-      candidate.id === progress.id ? progress : candidate));
+  private replaceTerminalCandidate(progress: CandidateProgressDto): void {
+    this.candidates.update(candidates => candidates.filter(candidate =>
+      candidate.id !== progress.id));
   }
 
   private resolveAdvanceError(error: unknown): string {
