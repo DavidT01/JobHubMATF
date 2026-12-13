@@ -2,9 +2,11 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnChanges, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -40,14 +42,15 @@ const STATUS_TRANSITIONS: Readonly<Record<ApplicationStatus, readonly Applicatio
 
 @Component({
   selector: 'app-employer-applications',
-  imports: [DatePipe, MatButtonModule, MatCardModule, MatFormFieldModule, MatPaginatorModule,
-    MatProgressBarModule, MatSelectModule, StatusChipComponent],
+  imports: [DatePipe, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule,
+    MatPaginatorModule, MatProgressBarModule, MatSelectModule, StatusChipComponent],
   templateUrl: './employer-applications-component.html',
   styleUrl: './employer-applications-component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployerApplicationsComponent implements OnChanges {
   readonly jobId = input.required<string>();
+  private readonly router = inject(Router);
   private readonly applications = inject(ApplicationsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly queries = new BehaviorSubject<Query | null>(null);
@@ -83,6 +86,18 @@ export class EmployerApplicationsComponent implements OnChanges {
   protected reload(firstPage = false): void {
     const query = this.queries.value;
     if (query) this.queries.next({ ...query, pageIndex: firstPage ? 0 : query.pageIndex });
+  }
+
+  protected openChat(application: EmployerApplicationDto): void {
+    const recipientId = application.candidateUserId;
+    if (!recipientId) return;
+
+    this.router.navigate(['/chat'], {
+      state: {
+        recipientId,
+        recipientName: application.candidateName || 'Candidate',
+      },
+    });
   }
 
   protected cvLink(application: EmployerApplicationDto): string | null {
@@ -131,8 +146,10 @@ export class EmployerApplicationsComponent implements OnChanges {
   }
 
   protected statusActionLabel(status: ApplicationStatus): string {
-    return ({ InReview: 'Move to review', Interview: 'Move to interview',
-      Rejected: 'Reject', Accepted: 'Accept' } as Partial<Record<ApplicationStatus, string>>)[status]
+    return ({
+      InReview: 'Move to review', Interview: 'Move to interview',
+      Rejected: 'Reject', Accepted: 'Accept'
+    } as Partial<Record<ApplicationStatus, string>>)[status]
       ?? status;
   }
 
