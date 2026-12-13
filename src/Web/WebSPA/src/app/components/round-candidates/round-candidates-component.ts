@@ -92,7 +92,7 @@ export class RoundCandidatesComponent implements OnInit {
   }
 
   openCandidateEvaluation(candidateProfileId: string): void {
-    this.recruitmentService.getCandidateEvaluations(candidateProfileId).subscribe({
+    this.recruitmentService.getCandidateEvaluations(candidateProfileId, this.selectionRoundId).subscribe({
       next: evaluations => {
         const existingEvaluation = evaluations.find(evaluation => evaluation.selectionRoundId === this.selectionRoundId) ?? null;
         this.dialog.open(CandidateEvaluationDialogComponent, {
