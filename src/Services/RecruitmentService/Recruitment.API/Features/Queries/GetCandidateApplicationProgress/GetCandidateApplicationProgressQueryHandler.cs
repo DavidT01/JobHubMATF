@@ -30,6 +30,10 @@ public sealed class GetCandidateApplicationProgressQueryHandler(
             throw new RecruitmentValidationException("Recruitment progress for the application was not found.");
         }
 
+        progress.RecruitmentProcess.Rounds = progress.RecruitmentProcess.Rounds
+            .OrderBy(round => round.Index)
+            .ToList();
+
         var roundIds = progress.RecruitmentProcess.Rounds
             .Select(round => round.Id)
             .ToArray();

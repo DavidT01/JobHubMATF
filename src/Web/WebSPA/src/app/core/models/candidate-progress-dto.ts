@@ -5,5 +5,5 @@ export interface CandidateProgressDto {
     candidateUserId?: string;
     recruitmentProcessId: string;
     currentSelectionRoundId?: string;
-    status: string;
+    status: string | number;
 }

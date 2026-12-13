@@ -62,6 +62,25 @@ export class CandidateApplicationViewComponent implements OnInit {
     }[status] ?? 'Unknown status';
   }
 
+  protected recruitmentStatusLabel(status: string | number): string {
+    const label = typeof status === 'number'
+      ? ['InProgress', 'Completed', 'Rejected', 'Hired'][status] ?? 'Unknown'
+      : status;
+    return ({
+      InProgress: 'In progress',
+      Completed: 'Completed',
+      Rejected: 'Rejected',
+      Hired: 'Hired'
+    } as Record<string, string>)[label] ?? label;
+  }
+
+  protected sortedRounds() {
+    const data = this.state();
+    return data.kind === 'loaded'
+      ? [...data.data.recruitment.process.rounds].sort((a, b) => a.orderIndex - b.orderIndex)
+      : [];
+  }
+
   protected roundState(
     roundIndex: number,
     currentRoundId: string | undefined,
@@ -70,7 +89,7 @@ export class CandidateApplicationViewComponent implements OnInit {
     const data = this.state();
     if (data.kind !== 'loaded' || !roundId || !currentRoundId) return 'upcoming';
 
-    const currentIndex = data.data.recruitment.process.rounds.findIndex(round => round.id === currentRoundId);
+    const currentIndex = this.sortedRounds().findIndex(round => round.id === currentRoundId);
     if (roundId === currentRoundId) return 'current';
     return roundIndex < currentIndex ? 'completed' : 'upcoming';
   }
