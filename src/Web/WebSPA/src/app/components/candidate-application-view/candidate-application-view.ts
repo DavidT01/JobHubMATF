@@ -11,11 +11,9 @@ import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApplicationStatus } from '../../core/models/application-list-item-dto';
 import { CandidateApplicationDetailsDto } from '../../core/models/candidate-application-details-dto';
 import { CandidateApplicationProgressDto } from '../../core/models/candidate-application-progress-dto';
-import { CandidateProfileDto } from '../../core/models/candidate-profile-dto';
 import { InterviewScheduleDto } from '../../core/models/interview-schedule-dto';
 import { Job } from '../../models/job.model';
 import { ApplicationsService } from '../../core/services/applications/applications-service';
-import { CandidateProfileService } from '../../core/services/candidate-profile/candidate-profile-service';
 import { RecruitmentProcessService } from '../../core/services/recruitment-process/recruitment-process-service';
 import { JobService } from '../../services/job.service';
 import { StatusChipComponent } from '../../shared/status-chip/status-chip.component';
@@ -23,7 +21,6 @@ import { StatusChipComponent } from '../../shared/status-chip/status-chip.compon
 interface ApplicationViewData {
   application: CandidateApplicationDetailsDto;
   job: Job;
-  profile: CandidateProfileDto;
   recruitment: CandidateApplicationProgressDto;
 }
 
@@ -43,7 +40,6 @@ type ViewState =
 export class CandidateApplicationViewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly applications = inject(ApplicationsService);
-  private readonly profiles = inject(CandidateProfileService);
   private readonly recruitment = inject(RecruitmentProcessService);
   private readonly catalog = inject(JobService);
 
@@ -87,16 +83,11 @@ export class CandidateApplicationViewComponent implements OnInit {
       : undefined;
   }
 
-  protected profileName(profile: CandidateProfileDto): string {
-    return [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Candidate';
-  }
-
   private loadApplication(applicationId: string) {
     return this.applications.getCandidateApplication(applicationId).pipe(
       switchMap(application => forkJoin({
         application: of(application),
         job: this.catalog.getById(application.jobId),
-        profile: this.profiles.getProfile(application.candidateUserId),
         recruitment: this.recruitment.getCandidateApplicationProgress(application.id),
       })),
       map(data => ({ kind: 'loaded', data } as ViewState)),
