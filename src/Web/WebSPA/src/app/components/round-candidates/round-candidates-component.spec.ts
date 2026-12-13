@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 
 import { RoundCandidatesComponent } from './round-candidates-component';
 import { environment } from '../../../environments/environment';
@@ -17,6 +18,8 @@ describe('RoundCandidatesComponent', () => {
   const candidateProfileId = '00000000-0000-0000-0000-000000000002';
   const candidatesUrl =
     `${environment.recruitmentApiUrl}/Candidate/round/${selectionRoundId}`;
+  const processUrl =
+    `${environment.recruitmentApiUrl}/Recruitment/job/${jobId}`;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -35,7 +38,11 @@ describe('RoundCandidatesComponent', () => {
         },
         {
           provide: MatDialog,
-          useValue: { open: vi.fn() }
+          useValue: {
+            open: vi.fn(() => ({
+              afterClosed: () => of(true)
+            }))
+          }
         }
       ]
     }).compileComponents();
@@ -49,6 +56,16 @@ describe('RoundCandidatesComponent', () => {
 
   it('advances a candidate and reloads the current round', () => {
     fixture.detectChanges();
+    http.expectOne(processUrl).flush({
+      id: processId,
+      companyId: '00000000-0000-0000-0000-000000000004',
+      jobId,
+      isActive: true,
+      rounds: [
+        { id: '00000000-0000-0000-0000-000000000010', title: 'Screening', orderIndex: 0 },
+        { id: '00000000-0000-0000-0000-000000000011', title: 'Interview', orderIndex: 1 }
+      ]
+    });
     http.expectOne(candidatesUrl).flush([
       {
         id: '00000000-0000-0000-0000-000000000003',
@@ -89,6 +106,16 @@ describe('RoundCandidatesComponent', () => {
 
   it('shows a safe error if advancement cannot be confirmed', () => {
     fixture.detectChanges();
+    http.expectOne(processUrl).flush({
+      id: processId,
+      companyId: '00000000-0000-0000-0000-000000000004',
+      jobId,
+      isActive: true,
+      rounds: [
+        { id: '00000000-0000-0000-0000-000000000010', title: 'Screening', orderIndex: 0 },
+        { id: '00000000-0000-0000-0000-000000000011', title: 'Interview', orderIndex: 1 }
+      ]
+    });
     http.expectOne(candidatesUrl).flush([
       {
         id: '00000000-0000-0000-0000-000000000003',

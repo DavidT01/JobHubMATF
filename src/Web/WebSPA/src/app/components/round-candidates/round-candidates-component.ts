@@ -12,6 +12,7 @@ import { ScheduleInterviewDialogComponent } from '../schedule-interview-dialog/s
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog-component';
 import { CandidateProgressDto } from '../../core/models/candidate-progress-dto';
 import { InterviewScheduleDto } from '../../core/models/interview-schedule-dto';
+import { RecruitmentProcessDto } from '../../core/models/recruitment-process-dto';
 import { RecruitmentProcessService } from '../../core/services/recruitment-process/recruitment-process-service';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 
@@ -32,6 +33,8 @@ export class RoundCandidatesComponent implements OnInit {
   readonly loading = signal(true);
   readonly advancing = signal<Record<string, boolean>>({});
   readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+  readonly process = signal<RecruitmentProcessDto | null>(null);
   private selectionRoundId = '';
   protected jobId = '';
 
@@ -44,6 +47,7 @@ export class RoundCandidatesComponent implements OnInit {
       return;
     }
 
+    this.loadProcess();
     this.loadCandidates();
   }
 
@@ -115,7 +119,10 @@ export class RoundCandidatesComponent implements OnInit {
         candidateProfileId: candidate.candidateProfileId,
         recruitmentProcessId: candidate.recruitmentProcessId
       }).subscribe({
-        next: progress => this.replaceTerminalCandidate(progress),
+        next: progress => {
+          this.notice.set(`${this.candidateName(candidate)} was rejected.`);
+          this.replaceTerminalCandidate(progress);
+        },
         error: () => this.error.set('Could not reject the candidate.')
       });
     });
@@ -136,7 +143,10 @@ export class RoundCandidatesComponent implements OnInit {
         candidateProfileId: candidate.candidateProfileId,
         recruitmentProcessId: candidate.recruitmentProcessId
       }).subscribe({
-        next: progress => this.replaceTerminalCandidate(progress),
+        next: progress => {
+          this.notice.set(`${this.candidateName(candidate)} was marked as hired.`);
+          this.replaceTerminalCandidate(progress);
+        },
         error: () => this.error.set('Could not mark the candidate as hired.')
       });
     });
@@ -147,7 +157,21 @@ export class RoundCandidatesComponent implements OnInit {
   }
 
   advanceCandidate(candidate: CandidateProgressDto): void {
+    this.performAdvance(candidate);
+  }
+
+  advancementLabel(): string {
+    return this.isLastRound() ? 'Complete recruitment process' : 'Move to next round';
+  }
+
+  isLastRound(): boolean {
+    const rounds = [...(this.process()?.rounds ?? [])].sort((a, b) => a.orderIndex - b.orderIndex);
+    return rounds.length > 0 && rounds.at(-1)?.id === this.selectionRoundId;
+  }
+
+  private performAdvance(candidate: CandidateProgressDto): void {
     this.error.set(null);
+    this.notice.set(null);
     this.advancing.update(states => ({ ...states, [candidate.candidateProfileId]: true }));
 
     this.recruitmentService.advanceCandidate({
@@ -159,11 +183,29 @@ export class RoundCandidatesComponent implements OnInit {
         [candidate.candidateProfileId]: false
       })))
     ).subscribe({
-      next: () => this.loadCandidates(),
+      next: progress => {
+        const message = progress.status === 'Completed'
+          ? `${this.candidateName(candidate)} completed the recruitment process.`
+          : `${this.candidateName(candidate)} was moved to the next round.`;
+        this.notice.set(message);
+        this.loadCandidates();
+      },
       error: (error: unknown) => {
         this.error.set(this.resolveAdvanceError(error));
       }
     });
+  }
+
+  private loadProcess(): void {
+    if (!this.jobId) return;
+    this.recruitmentService.getProcessByJobId(this.jobId).subscribe({
+      next: process => this.process.set(process),
+      error: () => this.process.set(null)
+    });
+  }
+
+  candidateName(candidate: CandidateProgressDto): string {
+    return candidate.candidateName?.trim() || 'Candidate';
   }
 
   private loadCandidates(): void {
