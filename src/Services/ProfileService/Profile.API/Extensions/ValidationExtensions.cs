@@ -16,6 +16,12 @@ namespace Profile.API.Extensions
             }).WithMessage("'{PropertyName}' must be a valid HTTP or HTTPS URL.");
         }
 
+        public static IRuleBuilderOptions<T, string?> ValidCvUrl<T>(this IRuleBuilder<T, string?> ruleBuilder)
+        {
+            return ruleBuilder.Must(IsValidCvUrl)
+                .WithMessage("'{PropertyName}' must be an HTTP/HTTPS URL or an uploaded PDF CV path.");
+        }
+
         public static IRuleBuilderOptions<T, IFormFile> ValidPdf<T>(this IRuleBuilder<T, IFormFile> ruleBuilder)
         {
             return ruleBuilder.Must(file =>
@@ -45,6 +51,27 @@ namespace Profile.API.Extensions
 
                 return hasValidContentType && hasValidExtension;
             }).WithMessage("'{PropertyName}' must be a valid image file ('.png', '.jpg' or '.jpeg').");
+        }
+
+        private static bool IsValidCvUrl(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return true;
+            }
+
+            const string uploadPath = "/uploads/cvs/";
+            if (url.StartsWith(uploadPath, StringComparison.OrdinalIgnoreCase))
+            {
+                var fileName = url[uploadPath.Length..];
+                const string pdfExtension = ".pdf";
+                return fileName.EndsWith(pdfExtension, StringComparison.OrdinalIgnoreCase)
+                    && Guid.TryParseExact(fileName[..^pdfExtension.Length], "D", out _);
+            }
+
+            return Uri.TryCreate(url, UriKind.Absolute, out var absoluteUrl)
+                && (absoluteUrl.Scheme == Uri.UriSchemeHttp
+                    || absoluteUrl.Scheme == Uri.UriSchemeHttps);
         }
     }
 }
