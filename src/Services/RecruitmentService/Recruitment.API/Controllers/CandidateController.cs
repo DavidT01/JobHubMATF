@@ -89,14 +89,14 @@ namespace Recruitment.API.Controllers
             return Ok(result);
         }
 
-        [Authorize]
-        [HttpGet("{candidateId}/evaluations")]
+        [Authorize(Policy = "EmployerOrAdmin")]
+        [HttpGet("{candidateId}/round/{selectionRoundId}/evaluations")]
         [ProducesResponseType(typeof(List<CandidateEvaluationDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetEvaluations(Guid candidateId)
+        public async Task<IActionResult> GetEvaluations(Guid candidateId, Guid selectionRoundId)
         {
-            await authorization.EnsureEvaluationOwnerAsync(candidateId, HttpContext.RequestAborted);
-            logger.LogInformation("Received GetEvaluations request for candidate {CandidateProfileId}", candidateId);
-            var result = await _mediator.Send(new GetCandidateEvaluationsQuery(candidateId));
+            await authorization.EnsureRoundOwnerAsync(selectionRoundId, HttpContext.RequestAborted);
+            logger.LogInformation("Received GetEvaluations request for candidate {CandidateProfileId} and round {SelectionRoundId}", candidateId, selectionRoundId);
+            var result = await _mediator.Send(new GetCandidateEvaluationsQuery(candidateId, selectionRoundId));
             return Ok(result);
         }
 

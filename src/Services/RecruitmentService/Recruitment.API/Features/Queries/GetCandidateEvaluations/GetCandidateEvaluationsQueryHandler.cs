@@ -15,6 +15,7 @@ namespace Recruitment.API.Features.Queries.GetCandidateEvaluations
         {
             var evaluations = await _context.Evaluations
                 .Where(e => e.CandidateProfileId == request.CandidateProfileId)
+                .Where(e => e.SelectionRoundId == request.SelectionRoundId)
                 .ToListAsync(cancellationToken);
 
             logger.LogInformation("Retrieved {EvaluationCount} evaluations for candidate {CandidateProfileId}", evaluations.Count, request.CandidateProfileId);
