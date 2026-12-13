@@ -16,7 +16,15 @@
       @for (candidate of candidates(); track candidate.id) {
         <mat-card appearance="outlined">
           <mat-card-header>
-            <mat-card-title>Candidate</mat-card-title>
+            <mat-card-title>
+              @if (candidate.candidateUserId) {
+                <a [routerLink]="['/profile/candidate', candidate.candidateUserId]">
+                  {{ candidate.candidateName || 'Candidate' }}
+                </a>
+              } @else {
+                {{ candidate.candidateName || 'Candidate' }}
+              }
+            </mat-card-title>
             <mat-card-subtitle>Status: {{ candidate.status }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
