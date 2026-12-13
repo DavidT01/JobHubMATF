@@ -96,7 +96,7 @@ export class CandidateApplicationViewComponent implements OnInit {
       switchMap(application => forkJoin({
         application: of(application),
         job: this.catalog.getById(application.jobId),
-        profile: this.profiles.getProfile(application.candidateProfileId),
+        profile: this.profiles.getProfile(application.candidateUserId),
         recruitment: this.recruitment.getCandidateApplicationProgress(application.id),
       })),
       map(data => ({ kind: 'loaded', data } as ViewState)),

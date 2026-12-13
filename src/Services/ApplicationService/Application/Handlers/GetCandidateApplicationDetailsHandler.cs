@@ -31,6 +31,7 @@ public sealed class GetCandidateApplicationDetailsHandler(
             .Select(candidateApplication => new CandidateApplicationDetailsDto(
                 candidateApplication.Id,
                 candidateApplication.CandidateId,
+                profile.UserId,
                 candidateApplication.JobId,
                 candidateApplication.Status,
                 candidateApplication.SubmittedAtUtc,
