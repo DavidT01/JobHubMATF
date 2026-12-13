@@ -15,9 +15,15 @@
     <div class="candidate-list">
       @for (candidate of candidates(); track candidate.id) {
         <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Candidate</mat-card-title>
+            <mat-card-subtitle>Status: {{ candidate.status }}</mat-card-subtitle>
+          </mat-card-header>
           <mat-card-content>
-            <p>Candidate profile: {{ candidate.candidateProfileId }}</p>
-            <p>Status: {{ candidate.status }}</p>
+            <p class="candidate-profile">
+              <span>Candidate profile</span>
+              <strong>{{ candidate.candidateProfileId }}</strong>
+            </p>
             @if (schedules()[candidate.candidateProfileId]; as schedule) {
               <p>Interview: {{ schedule.startTime | date:'medium' }}</p>
               @if (schedule.googleMeetUrl) {
@@ -26,19 +32,21 @@
             }
           </mat-card-content>
           <mat-card-actions align="end" class="candidate-actions">
-            <button mat-button type="button" (click)="openScheduleInterview(candidate.candidateProfileId)">Schedule interview</button>
-            @if (schedules()[candidate.candidateProfileId]; as schedule) {
-              <button mat-button type="button" (click)="editInterview(candidate.candidateProfileId, schedule)">Edit interview</button>
-              <button mat-button type="button" class="danger" (click)="cancelInterview(candidate.candidateProfileId, schedule.id)">Cancel interview</button>
+            @if (isInProgress(candidate)) {
+              <button mat-flat-button type="button"
+                      (click)="advanceCandidate(candidate)"
+                      [disabled]="advancing()[candidate.candidateProfileId]">
+                {{ advancing()[candidate.candidateProfileId] ? 'Moving...' : 'Move to next round' }}
+              </button>
+              <button mat-button type="button" (click)="openCandidateEvaluation(candidate.candidateProfileId)">Evaluate</button>
+              <button mat-button type="button" (click)="openScheduleInterview(candidate.candidateProfileId)">Schedule interview</button>
+              @if (schedules()[candidate.candidateProfileId]; as schedule) {
+                <button mat-button type="button" (click)="editInterview(candidate.candidateProfileId, schedule)">Edit interview</button>
+                <button mat-button type="button" class="danger" (click)="cancelInterview(candidate.candidateProfileId, schedule.id)">Cancel interview</button>
+              }
+              <button mat-button type="button" class="danger" (click)="rejectCandidate(candidate)">Reject</button>
+              <button mat-flat-button type="button" class="hire" (click)="hireCandidate(candidate)">Hire</button>
             }
-            <button mat-flat-button type="button" (click)="openCandidateEvaluation(candidate.candidateProfileId)">Evaluate</button>
-            <button mat-button type="button"
-                    (click)="advanceCandidate(candidate)"
-                    [disabled]="advancing()[candidate.candidateProfileId]">
-              {{ advancing()[candidate.candidateProfileId] ? 'Moving...' : 'Move to next round' }}
-            </button>
-            <button mat-button type="button" class="danger" (click)="rejectCandidate(candidate)">Reject</button>
-            <button mat-flat-button type="button" class="hire" (click)="hireCandidate(candidate)">Hire</button>
           </mat-card-actions>
         </mat-card>
       }
