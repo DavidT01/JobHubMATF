@@ -170,6 +170,9 @@ services:
       Outbox__Enabled: "true"
       Outbox__ConnectionUri: amqp://guest:guest@rabbitmq:5672/
       Outbox__AllowInsecureAmqp: "true"
+      RecruitmentStatus__Enabled: "true"
+      RecruitmentStatus__ConnectionUri: amqp://guest:guest@rabbitmq:5672/
+      RecruitmentStatus__AllowInsecureAmqp: "true"
     depends_on:
       postgres:
         condition: service_healthy
