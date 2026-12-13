@@ -5,6 +5,10 @@
 
   <app-page-header title="Candidates in this round" subtitle="Schedule interviews, evaluate candidates, and decide who moves forward" />
 
+  @if (notice(); as message) {
+    <p class="success-text" role="status">{{ message }}</p>
+  }
+
   @if (loading()) {
     <p class="state-message">Loading candidates...</p>
   } @else if (error(); as message) {
@@ -28,10 +32,6 @@
             <mat-card-subtitle>Status: {{ candidate.status }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
-            <p class="candidate-profile">
-              <span>Candidate profile</span>
-              <strong>{{ candidate.candidateProfileId }}</strong>
-            </p>
             @if (schedules()[candidate.candidateProfileId]; as schedule) {
               <p>Interview: {{ schedule.startTime | date:'medium' }}</p>
               @if (schedule.googleMeetUrl) {
@@ -44,7 +44,7 @@
               <button mat-flat-button type="button"
                       (click)="advanceCandidate(candidate)"
                       [disabled]="advancing()[candidate.candidateProfileId]">
-                {{ advancing()[candidate.candidateProfileId] ? 'Moving...' : 'Move to next round' }}
+                {{ advancing()[candidate.candidateProfileId] ? 'Moving...' : advancementLabel() }}
               </button>
               <button mat-button type="button" (click)="openCandidateEvaluation(candidate.candidateProfileId)">Evaluate</button>
               <button mat-button type="button" (click)="openScheduleInterview(candidate.candidateProfileId)">Schedule interview</button>
