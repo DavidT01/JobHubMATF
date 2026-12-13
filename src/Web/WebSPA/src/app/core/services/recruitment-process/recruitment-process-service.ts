@@ -85,8 +85,10 @@ export class RecruitmentProcessService {
     return this.http.get<CandidateProgressDto[]>(`${this.candidateUrl}/round/${selectionRoundId}`);
   }
 
-  getCandidateEvaluations(candidateId: string): Observable<CandidateEvaluationDto[]> {
-    return this.http.get<CandidateEvaluationDto[]>(`${this.candidateUrl}/${candidateId}/evaluations`);
+  getCandidateEvaluations(candidateId: string, selectionRoundId: string): Observable<CandidateEvaluationDto[]> {
+    return this.http.get<CandidateEvaluationDto[]>(
+      `${this.candidateUrl}/${candidateId}/round/${selectionRoundId}/evaluations`
+    );
   }
 
   getCandidateProgress(candidateId: string, processId: string): Observable<CandidateProgressDto> {
