@@ -31,7 +31,7 @@ namespace Profile.API.Features.CandidateProfiles.Commands.Validators
 
             RuleFor(p => p.LinkedInUrl).ValidUrl().WithName("LinkedInUrl");
 
-            RuleFor(p => p.CvUrl).ValidUrl().WithName("CvUrl");
+            RuleFor(p => p.CvUrl).ValidCvUrl().WithName("CvUrl");
 
             RuleFor(p => p.PictureUrl).ValidUrl().WithName("PictureUrl");
 
