@@ -1,7 +1,7 @@
 # Build context: repository root (see docker-compose.yml)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
-RUN mkdir -p /app/wwwroot && chown $APP_UID /app/wwwroot
+RUN mkdir -p /app/wwwroot /app/storage && chown $APP_UID /app/wwwroot /app/storage
 EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build

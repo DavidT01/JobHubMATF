@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Profile.API.Data;
 using Profile.API.Data.Outbox;
 using Profile.API.Features.Events;
+using Profile.API.Infrastructure;
 
 namespace Profile.API.Features.CandidateProfiles.Commands.UploadCv
 {
@@ -18,8 +19,7 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadCv
                 return null;
             }
 
-            var rootPath = environment.WebRootPath ?? throw new InvalidOperationException("WebRootPath is not configured.");
-            var cvsFolder = Path.Combine(rootPath, "uploads", "cvs");
+            var cvsFolder = CvStorage.GetDirectory(environment);
             Directory.CreateDirectory(cvsFolder);
 
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(request.File.FileName)}";
@@ -30,15 +30,16 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadCv
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            if(!string.IsNullOrEmpty(profile.CvUrl))
+            var oldFileName = CvStorage.GetFileName(profile.CvUrl);
+            if(oldFileName != null)
             {
-                var oldFilePath = Path.Combine(cvsFolder, Path.GetFileName(profile.CvUrl));
+                var oldFilePath = Path.Combine(cvsFolder, oldFileName);
 
                 if (File.Exists(oldFilePath))
                     File.Delete(oldFilePath);
             }
 
-            var fileUrl = $"/uploads/cvs/{fileName}";
+            var fileUrl = $"{CvStorage.CvUrlPrefix}{fileName}";
             profile.CvUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
             context.OutboxMessages.Add(OutboxMessage.Create(CandidateProfileLifecycleEvent.CvUploaded(profile)));
