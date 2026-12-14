@@ -5,17 +5,9 @@ namespace ApplicationService.Infrastructure.Profiles;
 
 public sealed class ProfileCvLinkResolver(IConfiguration configuration) : ICvLinkResolver
 {
-    public string Resolve(string cvPath)
+    public string Resolve(Guid candidateProfileId)
     {
-        const string prefix = "/uploads/cvs/";
-        if (!cvPath.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            throw new DependencyUnavailableException("Profile");
-        }
-
-        var fileName = cvPath[prefix.Length..];
-        if (string.IsNullOrWhiteSpace(fileName) || fileName is "." or ".."
-            || fileName.IndexOfAny(['/', '\\', '?', '#', '%']) >= 0)
+        if (candidateProfileId == Guid.Empty)
         {
             throw new DependencyUnavailableException("Profile");
         }
@@ -29,8 +21,8 @@ public sealed class ProfileCvLinkResolver(IConfiguration configuration) : ICvLin
             throw new InvalidOperationException("Services:ProfilePublicBaseUrl must be a public HTTP(S) base URL.");
         }
 
-        // Only the configured Profile origin/path can be used, never a URL supplied by a candidate.
+        // CVs are private: point to Profile's authorized download endpoint, never to a stored file path.
         var root = new Uri(uri.AbsoluteUri.TrimEnd('/') + "/");
-        return new Uri(root, $"uploads/cvs/{Uri.EscapeDataString(fileName)}").AbsoluteUri;
+        return new Uri(root, $"api/candidate-profiles/{candidateProfileId}/cv").AbsoluteUri;
     }
 }
