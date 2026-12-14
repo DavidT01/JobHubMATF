@@ -14,7 +14,7 @@
           <div class="candidate-picture-wrapper" [class.edit-mode]="isEditMode()">
             <div class="avatar-container" (click)="isEditMode() ? fileInput.click() : null">
               @if (profileData()?.pictureUrl) {
-                <img [src]="apiUrl + '/' + profileData()?.pictureUrl" alt="Profile Picture" class="profile-picture">
+                <img [src]="filesUrl + profileData()?.pictureUrl" alt="Profile Picture" class="profile-picture">
               } @else {
                 <div class="avatar-placeholder">
                   <mat-icon>person</mat-icon>
