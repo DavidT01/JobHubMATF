@@ -73,8 +73,11 @@
                 </dl>
                 <h3>Cover letter</h3>
                 <p class="cover-letter">{{ application.coverLetter || 'No cover letter provided.' }}</p>
-                @if (cvLink(application); as link) {
-                  <a mat-stroked-button [href]="link" target="_blank" rel="noopener noreferrer">Open current CV<span class="visually-hidden"> for {{ application.candidateName || application.candidateId }} (new tab)</span></a>
+                @if (hasCv(application)) {
+                  <button mat-stroked-button type="button" (click)="openCv(application)">Open current CV<span class="visually-hidden"> for {{ application.candidateName || application.candidateId }} (new tab)</span></button>
+                  @if (cvError(application.id); as message) {
+                    <p class="status-error" role="alert">{{ message }}</p>
+                  }
                 } @else {
                   <p>{{ cvMessage(application) }}</p>
                 }

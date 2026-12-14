@@ -14,6 +14,8 @@ import { ApplicationStatus, PagedResult } from '../../core/models/application-li
 import { ApplicationSortBy, SortDirection } from '../../core/models/application-management-dto';
 import { EmployerApplicationDto } from '../../core/models/employer-application-dto';
 import { ApplicationsService } from '../../core/services/applications/applications-service';
+import { CandidateProfileService } from '../../core/services/candidate-profile/candidate-profile-service';
+import { openFileInNewTab } from '../../shared/open-file-in-new-tab';
 import { applicationStatusLabel, StatusChipComponent } from '../../shared/status-chip/status-chip.component';
 
 interface Query {
@@ -49,10 +51,12 @@ const STATUS_TRANSITIONS: Readonly<Record<ApplicationStatus, readonly Applicatio
 export class EmployerApplicationsComponent implements OnChanges {
   readonly jobId = input.required<string>();
   private readonly applications = inject(ApplicationsService);
+  private readonly candidateProfiles = inject(CandidateProfileService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly queries = new BehaviorSubject<Query | null>(null);
   private readonly updating = signal<Readonly<Record<string, boolean>>>({});
   private readonly updateErrors = signal<Readonly<Record<string, string>>>({});
+  private readonly cvErrors = signal<Readonly<Record<string, string>>>({});
   protected readonly statuses: readonly ApplicationStatus[] =
     ['Submitted', 'InReview', 'Interview', 'Rejected', 'Accepted'];
 
@@ -85,12 +89,19 @@ export class EmployerApplicationsComponent implements OnChanges {
     if (query) this.queries.next({ ...query, pageIndex: firstPage ? 0 : query.pageIndex });
   }
 
-  protected cvLink(application: EmployerApplicationDto): string | null {
-    if (application.cvStatus !== 'Available' || !application.currentCvUrl) return null;
-    try {
-      const url = new URL(application.currentCvUrl);
-      return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
-    } catch { return null; }
+  protected hasCv(application: EmployerApplicationDto): boolean {
+    return application.cvStatus === 'Available';
+  }
+
+  protected cvError(applicationId: string): string | null {
+    return this.cvErrors()[applicationId] ?? null;
+  }
+
+  // CVs require an authenticated request, so they are fetched by candidate profile ID instead of a plain link.
+  protected openCv(application: EmployerApplicationDto): void {
+    this.setCvError(application.id, null);
+    openFileInNewTab(this.candidateProfiles.downloadCv(application.candidateId), 'cv.pdf',
+      () => this.setCvError(application.id, 'The CV could not be opened. Refresh the list and try again.'));
   }
 
   protected cvMessage(application: EmployerApplicationDto): string {
@@ -160,6 +171,15 @@ export class EmployerApplicationsComponent implements OnChanges {
         this.setUpdating(application.id, false);
         this.setUpdateError(application.id, this.statusChangeErrorMessage(error));
       },
+    });
+  }
+
+  private setCvError(applicationId: string, message: string | null): void {
+    this.cvErrors.update(current => {
+      const next = { ...current };
+      if (message) next[applicationId] = message;
+      else delete next[applicationId];
+      return next;
     });
   }
 
