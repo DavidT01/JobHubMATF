@@ -31,6 +31,10 @@ export class CandidateProfileService {
     return this.http.post<UrlResponseDto>(`${this.api}/${id}/cv`, formData);
   }
 
+  downloadCv(id: string): Observable<Blob> {
+    return this.http.get(`${this.api}/${id}/cv`, { responseType: 'blob' });
+  }
+
   uploadPicture(id: string, file: File): Observable<UrlResponseDto> {
     const formData = new FormData();
     formData.append('file', file);
