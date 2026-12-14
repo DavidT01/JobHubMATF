@@ -6,7 +6,7 @@ namespace Profile.API.Infrastructure;
 /// </summary>
 public static class CvStorage
 {
-    // Prefix of the value stored in CandidateProfile.CvUrl. ApplicationService still reads this format.
+    // Prefix of the value stored in CandidateProfile.CvUrl.
     public const string CvUrlPrefix = "/uploads/cvs/";
 
     public static string GetDirectory(IWebHostEnvironment environment)

@@ -66,7 +66,7 @@ public sealed class GetEmployerApplicationsHandler(
                         cvStatus = CurrentCvStatus.Missing;
                         if (!string.IsNullOrWhiteSpace(profile.CvUrl))
                         {
-                            cv = cvLinks.Resolve(profile.CvUrl);
+                            cv = cvLinks.Resolve(profile.Id);
                             cvStatus = CurrentCvStatus.Available;
                         }
                     }
