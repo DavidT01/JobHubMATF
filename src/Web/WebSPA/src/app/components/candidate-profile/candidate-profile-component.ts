@@ -47,6 +47,7 @@ export class CandidateProfileComponent implements OnInit {
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
   public apiUrl = environment.profileApiUrl;
+  public filesUrl = environment.profileFilesUrl;
 
   profileData = signal<CandidateProfileDto | null>(null);
   isLoading = signal<boolean>(true);
