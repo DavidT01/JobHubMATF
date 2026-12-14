@@ -53,6 +53,17 @@ public sealed class ProfileAuthorization(
         }
     }
 
+    public async Task EnsureCanReadCandidateCvAsync(Guid profileId, CancellationToken cancellationToken)
+    {
+        // Employers can read any CV because they can search candidates; other candidates cannot.
+        if (User.IsInRole("Admin") || User.IsInRole("Employer"))
+        {
+            return;
+        }
+
+        await EnsureCandidateProfileAsync(profileId, cancellationToken);
+    }
+
     public async Task EnsureCompanyProfileAsync(Guid profileId, CancellationToken cancellationToken)
     {
         if (User.IsInRole("Admin"))

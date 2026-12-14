@@ -117,6 +117,7 @@ services:
       IdentityProvisioning__AllowInsecureAmqp: "true"
     volumes:
       - profile-uploads:/app/wwwroot
+      - profile-storage:/app/storage
     depends_on:
       postgres:
         condition: service_healthy
@@ -245,4 +246,5 @@ volumes:
   mongo-data:
   identity-data:
   profile-uploads:
+  profile-storage:
   notification-data:

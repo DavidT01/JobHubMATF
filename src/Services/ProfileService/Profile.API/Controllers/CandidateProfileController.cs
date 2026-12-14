@@ -7,6 +7,7 @@ using Profile.API.Features.CandidateProfiles.Commands.DeleteCandidate;
 using Profile.API.Features.CandidateProfiles.Commands.UpdateCandidate;
 using Profile.API.Features.CandidateProfiles.Commands.UploadCv;
 using Profile.API.Features.CandidateProfiles.Commands.UploadPicture;
+using Profile.API.Features.CandidateProfiles.Queries.GetCandidateCv;
 using Profile.API.Features.CandidateProfiles.Queries.GetCandidateProfile;
 using Profile.API.Infrastructure;
 
@@ -55,6 +56,18 @@ namespace Profile.API.Controllers
             logger.LogInformation("Received CV upload request for candidate Id: {Id}", id);
             var url = await mediator.Send(new UploadCandidateCvCommand { Id = id, File = file });
             return url != null ? Ok(new UrlResponseDto(url)) : NotFound();
+        }
+
+        [HttpGet("{id}/cv")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DownloadCv(Guid id)
+        {
+            await authorization.EnsureCanReadCandidateCvAsync(id, HttpContext.RequestAborted);
+            logger.LogInformation("Received CV download request for candidate Id: {Id}", id);
+            var cv = await mediator.Send(new GetCandidateCvQuery(id));
+            return cv != null ? PhysicalFile(cv.FilePath, "application/pdf", cv.DownloadFileName) : NotFound();
         }
 
         [HttpPost("{id}/picture")]

@@ -17,3 +17,4 @@
 **/docker-compose*
 **/.env
 src/Web
+src/Services/ProfileService/Profile.API/storage
