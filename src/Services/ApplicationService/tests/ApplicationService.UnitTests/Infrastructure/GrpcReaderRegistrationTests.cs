@@ -93,7 +93,6 @@ public sealed class GrpcReaderRegistrationTests
             ["JwtSettings:Audience"] = "JobHubClients",
             ["JwtSettings:Secret"] = "grpc-di-tests-only-secret-at-least-32-bytes",
             ["Services:ProfileBaseUrl"] = "http://localhost:5213",
-            ["Services:ProfilePublicBaseUrl"] = "http://localhost:5213",
             ["GrpcServices:ProfileApi"] = "https://localhost:7043",
             ["GrpcServices:CatalogApi"] = "https://localhost:7018",
             ["GrpcServices:RecruitmentApi"] = "http://localhost:5116"

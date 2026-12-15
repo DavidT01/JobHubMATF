@@ -31,7 +31,8 @@ namespace Profile.UnitTests.Commands
 
             result.Should().StartWith("/uploads/cvs/");
             profile.CvUrl.Should().Be(result);
-            File.Exists(Path.Combine(root.Path, "uploads", "cvs", Path.GetFileName(result))).Should().BeTrue();
+            File.Exists(Path.Combine(root.Path, "storage", "cvs", Path.GetFileName(result))).Should().BeTrue();
+            File.Exists(Path.Combine(root.Path, "uploads", "cvs", Path.GetFileName(result))).Should().BeFalse();
             profile.ModifiedAt.Should().NotBeNull();
         }
 
@@ -53,7 +54,7 @@ namespace Profile.UnitTests.Commands
                 Id = profile.Id,
                 File = TestHelpers.CreateFile("resume.pdf", "application/pdf", "cv-content")
             }, CancellationToken.None);
-            var previousFilePath = Path.Combine(root.Path, "uploads", "cvs", Path.GetFileName(firstResult!));
+            var previousFilePath = Path.Combine(root.Path, "storage", "cvs", Path.GetFileName(firstResult!));
 
             var secondResult = await handler.Handle(new UploadCandidateCvCommand
             {
@@ -63,7 +64,7 @@ namespace Profile.UnitTests.Commands
 
             secondResult.Should().NotBe(firstResult);
             File.Exists(previousFilePath).Should().BeFalse();
-            File.Exists(Path.Combine(root.Path, "uploads", "cvs", Path.GetFileName(secondResult!))).Should().BeTrue();
+            File.Exists(Path.Combine(root.Path, "storage", "cvs", Path.GetFileName(secondResult!))).Should().BeTrue();
         }
 
         [Fact]

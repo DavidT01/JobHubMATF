@@ -78,7 +78,7 @@ describe('ApplicationsService', () => {
         id: `application-${index}`, jobId: 'aaaaaaaaaaaaaaaaaaaaaaaa', candidateId: `candidate-${index}`,
         candidateName: index === 0 ? 'Test Candidate' : null, coverLetter: index === 0 ? 'Hello' : null,
         status: 'Submitted', submittedAtUtc: '2026-09-03T12:00:00Z', updatedAtUtc: '2026-09-03T12:00:00Z',
-        currentCvUrl: index === 0 ? 'https://profiles.example.test/uploads/cvs/current.pdf' : null, cvStatus,
+        cvStatus,
       })),
       totalCount: 4, pageNumber: 1, pageSize: 20,
     };
