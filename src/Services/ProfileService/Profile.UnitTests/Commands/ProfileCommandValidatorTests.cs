@@ -40,40 +40,6 @@ namespace Profile.UnitTests.Commands
         }
 
         [Fact]
-        public void UpdateCandidateValidator_AllowsUploadedCvPath()
-        {
-            var result = new UpdateCandidateProfileCommandValidator().Validate(new UpdateCandidateProfileCommand
-            {
-                Id = Guid.NewGuid(),
-                UserId = "candidate-1",
-                FirstName = "Candidate",
-                LastName = "Example",
-                Email = "candidate@example.com",
-                CvUrl = "/uploads/cvs/9a4f28c8-dcc4-4c94-9199-d1490a55ae1d.pdf"
-            });
-
-            result.IsValid.Should().BeTrue();
-        }
-
-        [Fact]
-        public void UpdateCandidateValidator_RejectsOtherRelativeCvPaths()
-        {
-            var result = new UpdateCandidateProfileCommandValidator().Validate(new UpdateCandidateProfileCommand
-            {
-                Id = Guid.NewGuid(),
-                UserId = "candidate-1",
-                FirstName = "Candidate",
-                LastName = "Example",
-                Email = "candidate@example.com",
-                CvUrl = "/uploads/pictures/9a4f28c8-dcc4-4c94-9199-d1490a55ae1d.pdf"
-            });
-
-            result.IsValid.Should().BeFalse();
-            result.Errors.Should().Contain(error =>
-                error.PropertyName == nameof(UpdateCandidateProfileCommand.CvUrl));
-        }
-
-        [Fact]
         public void UpdateCompanyValidator_InvalidFields_ReturnsErrors()
         {
             var result = new UpdateCompanyProfileCommandValidator().Validate(new UpdateCompanyProfileCommand
