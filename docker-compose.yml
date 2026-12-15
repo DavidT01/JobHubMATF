@@ -163,7 +163,6 @@ services:
       Database__MigrateOnStartup: "true"
       ConnectionStrings__ApplicationDatabase: Host=postgres;Database=jobhub_applications;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
       Services__ProfileBaseUrl: http://profile-api:8080
-      Services__ProfilePublicBaseUrl: http://localhost:5213
       Services__CatalogBaseUrl: http://catalog-api:8080
       GrpcServices__ProfileApi: http://profile-api:8081
       GrpcServices__CatalogApi: http://catalog-api:8081
