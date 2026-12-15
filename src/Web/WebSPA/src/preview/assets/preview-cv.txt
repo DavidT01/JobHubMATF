@@ -4,4 +4,4 @@ Demo candidate
 Skills: C#, .NET, Angular, PostgreSQL
 
 This static sample only demonstrates opening a current CV link in a new tab.
-The real application uses the current CV URL returned by the Profile service.
+The real application downloads the CV from the Profile service with the signed-in user's token.

@@ -46,7 +46,6 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<JobOwnershipGuard>();
         services.AddScoped<IRecruitmentClient, RecruitmentClient>();
-        services.AddSingleton<ICvLinkResolver, ProfileCvLinkResolver>();
         services.AddGrpcClient<ApplicationProfileGrpcService.ApplicationProfileGrpcServiceClient>(options =>
         {
             var baseUrl = configuration["GrpcServices:ProfileApi"];
