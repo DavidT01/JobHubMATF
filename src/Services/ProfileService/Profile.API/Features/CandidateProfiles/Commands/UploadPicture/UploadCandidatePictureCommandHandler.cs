@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Profile.API.Data;
+using Profile.API.Infrastructure;
 
 namespace Profile.API.Features.CandidateProfiles.Commands.UploadPicture
 {
@@ -16,8 +17,7 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadPicture
                 return null;
             }
 
-            var rootPath = environment.WebRootPath ?? throw new InvalidOperationException("WebRootPath is not configured.");
-            var picturesFolder = Path.Combine(rootPath, "uploads", "pictures");
+            var picturesFolder = ImageStorage.GetDirectory(environment, ImageStorage.PicturesFolder);
             Directory.CreateDirectory(picturesFolder);
 
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(request.File.FileName)}";
@@ -28,15 +28,9 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadPicture
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            if (!string.IsNullOrEmpty(profile.PictureUrl))
-            {
-                var oldFilePath = Path.Combine(picturesFolder, Path.GetFileName(profile.PictureUrl));
+            ImageStorage.DeleteFile(environment, ImageStorage.PicturesFolder, profile.PictureUrl);
 
-                if (File.Exists(oldFilePath))
-                    File.Delete(oldFilePath);
-            }
-
-            var fileUrl = $"/uploads/pictures/{fileName}";
+            var fileUrl = ImageStorage.GetUrl(ImageStorage.PicturesFolder, fileName);
             profile.PictureUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
 

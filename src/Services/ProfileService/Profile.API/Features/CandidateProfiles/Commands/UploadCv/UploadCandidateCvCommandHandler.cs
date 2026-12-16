@@ -30,14 +30,7 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadCv
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            var oldFileName = CvStorage.GetFileName(profile.CvUrl);
-            if(oldFileName != null)
-            {
-                var oldFilePath = Path.Combine(cvsFolder, oldFileName);
-
-                if (File.Exists(oldFilePath))
-                    File.Delete(oldFilePath);
-            }
+            CvStorage.DeleteFile(environment, profile.CvUrl);
 
             var fileUrl = $"{CvStorage.CvUrlPrefix}{fileName}";
             profile.CvUrl = fileUrl;

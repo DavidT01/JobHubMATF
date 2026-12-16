@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Profile.API.DTOs;
 using Profile.API.Features.CompanyProfiles.Commands.CreateCompany;
 using Profile.API.Features.CompanyProfiles.Commands.DeleteCompany;
+using Profile.API.Features.CompanyProfiles.Commands.DeleteLogo;
 using Profile.API.Features.CompanyProfiles.Commands.UpdateCompany;
 using Profile.API.Features.CompanyProfiles.Commands.UploadLogo;
 using Profile.API.Features.CompanyProfiles.Queries.GetCompanyProfile;
@@ -64,6 +65,17 @@ namespace Profile.API.Controllers
             logger.LogInformation("Received Logo upload request for company Id: {Id}", id);
             var url = await mediator.Send(new UploadCompanyLogoCommand { Id = id, File = file });
             return url != null ? Ok(new UrlResponseDto(url)) : NotFound();
+        }
+
+        [HttpDelete("{id}/logo")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteLogo(Guid id)
+        {
+            await authorization.EnsureCompanyProfileAsync(id, HttpContext.RequestAborted);
+            logger.LogInformation("Received Logo delete request for company Id: {Id}", id);
+            var result = await mediator.Send(new DeleteCompanyLogoCommand(id));
+            return result ? NoContent() : NotFound();
         }
 
         [HttpPut("{id}")]
