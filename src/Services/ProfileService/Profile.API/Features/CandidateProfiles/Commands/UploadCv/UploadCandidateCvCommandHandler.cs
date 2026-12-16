@@ -30,14 +30,14 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadCv
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            CvStorage.DeleteFile(environment, profile.CvUrl);
-
+            var previousUrl = profile.CvUrl;
             var fileUrl = $"{CvStorage.CvUrlPrefix}{fileName}";
             profile.CvUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
             context.OutboxMessages.Add(OutboxMessage.Create(CandidateProfileLifecycleEvent.CvUploaded(profile)));
 
             await context.SaveChangesAsync(cancellationToken);
+            CvStorage.DeleteFile(environment, previousUrl);
             logger.LogInformation("Saved CV for candidate {Id} at path {Path}", profile.Id, fileUrl);
 
             return fileUrl;

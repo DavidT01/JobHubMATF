@@ -28,13 +28,13 @@ namespace Profile.API.Features.CompanyProfiles.Commands.UploadLogo
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            ImageStorage.DeleteFile(environment, ImageStorage.LogosFolder, profile.LogoUrl);
-
+            var previousUrl = profile.LogoUrl;
             var fileUrl = ImageStorage.GetUrl(ImageStorage.LogosFolder, fileName);
             profile.LogoUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
 
             await context.SaveChangesAsync(cancellationToken);
+            ImageStorage.DeleteFile(environment, ImageStorage.LogosFolder, previousUrl);
             logger.LogInformation("Saved Logo for company {Id} at path {Path}", profile.Id, fileUrl);
 
             return fileUrl;

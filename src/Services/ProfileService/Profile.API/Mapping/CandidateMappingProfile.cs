@@ -69,8 +69,9 @@ namespace Profile.API.Mapping
                 .ForMember(dest => dest.Experience, opt => opt.Ignore())
                 .ForMember(dest => dest.Projects, opt => opt.Ignore())
                 .ForMember(dest => dest.Languages, opt => opt.Ignore())
-                // CvUrl is set only by the CV upload endpoint; a profile update may only clear it.
-                .ForMember(dest => dest.CvUrl, opt => opt.Condition(src => string.IsNullOrEmpty(src.CvUrl)));
+                // Files are changed only through their upload and delete endpoints.
+                .ForMember(dest => dest.CvUrl, opt => opt.Ignore())
+                .ForMember(dest => dest.PictureUrl, opt => opt.Ignore());
         }
     }
 }

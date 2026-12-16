@@ -49,8 +49,7 @@ namespace Profile.UnitTests.Commands
                 CompanyName = "",
                 ContactEmail = "invalid-email",
                 WebsiteUrl = "ftp://company.example",
-                LinkedInUrl = "not-a-url",
-                LogoUrl = "not-a-url"
+                LinkedInUrl = "not-a-url"
             });
 
             result.IsValid.Should().BeFalse();
@@ -58,7 +57,6 @@ namespace Profile.UnitTests.Commands
             result.Errors.Should().Contain(error => error.PropertyName == nameof(UpdateCompanyProfileCommand.ContactEmail));
             result.Errors.Should().Contain(error => error.PropertyName == "WebsiteUrl");
             result.Errors.Should().Contain(error => error.PropertyName == "LinkedInUrl");
-            result.Errors.Should().Contain(error => error.PropertyName == "LogoUrl");
         }
 
         [Fact]

@@ -168,8 +168,10 @@ namespace Profile.UnitTests.Commands
         public async Task DeleteHandle_MissingProfile_ReturnsFalse()
         {
             using var context = TestHelpers.CreateDbContext();
+            using var root = TestHelpers.CreateTemporaryRoot();
             var handler = new DeleteCandidateProfileCommandHandler(
                 context,
+                TestHelpers.CreateEnvironment(root.Path),
                 NullLogger<DeleteCandidateProfileCommandHandler>.Instance);
 
             var result = await handler.Handle(new DeleteCandidateProfileCommand(Guid.NewGuid()), CancellationToken.None);
@@ -178,20 +180,31 @@ namespace Profile.UnitTests.Commands
         }
 
         [Fact]
-        public async Task DeleteHandle_ExistingProfile_RemovesProfile()
+        public async Task DeleteHandle_ExistingProfile_RemovesProfileAndStoredFiles()
         {
             using var context = TestHelpers.CreateDbContext();
-            var profile = new CandidateProfile { UserId = "candidate-1" };
+            using var root = TestHelpers.CreateTemporaryRoot();
+            var picturePath = TestHelpers.CreateStoredFile(root.Path, "uploads", "pictures", "picture.png");
+            var cvPath = TestHelpers.CreateStoredFile(root.Path, "storage", "cvs", "resume.pdf");
+            var profile = new CandidateProfile
+            {
+                UserId = "candidate-1",
+                PictureUrl = "/uploads/pictures/picture.png",
+                CvUrl = "/uploads/cvs/resume.pdf"
+            };
             context.CandidateProfiles.Add(profile);
             await context.SaveChangesAsync();
             var handler = new DeleteCandidateProfileCommandHandler(
                 context,
+                TestHelpers.CreateEnvironment(root.Path),
                 NullLogger<DeleteCandidateProfileCommandHandler>.Instance);
 
             var result = await handler.Handle(new DeleteCandidateProfileCommand(profile.Id), CancellationToken.None);
 
             result.Should().BeTrue();
             (await context.CandidateProfiles.FindAsync(profile.Id)).Should().BeNull();
+            File.Exists(picturePath).Should().BeFalse();
+            File.Exists(cvPath).Should().BeFalse();
         }
     }
 }

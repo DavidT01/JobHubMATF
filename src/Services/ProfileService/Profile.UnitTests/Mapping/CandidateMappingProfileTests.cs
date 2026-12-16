@@ -40,22 +40,18 @@ public class CandidateMappingProfileTests
     }
 
     [Fact]
-    public void MapUpdateCommand_WithOtherCvUrl_KeepsUploadedCv()
+    public void MapUpdateCommand_KeepsStoredFileUrls()
     {
-        var profile = new Profile.API.Entities.CandidateProfile { CvUrl = "/uploads/cvs/own.pdf" };
+        var profile = new Profile.API.Entities.CandidateProfile
+        {
+            CvUrl = "/uploads/cvs/own.pdf",
+            PictureUrl = "/uploads/pictures/own.png"
+        };
 
-        TestHelpers.CreateMapper().Map(new UpdateCandidateProfileCommand { CvUrl = "/uploads/cvs/other.pdf" }, profile);
+        TestHelpers.CreateMapper().Map(new UpdateCandidateProfileCommand { FirstName = "Ana" }, profile);
 
+        profile.FirstName.Should().Be("Ana");
         profile.CvUrl.Should().Be("/uploads/cvs/own.pdf");
-    }
-
-    [Fact]
-    public void MapUpdateCommand_WithEmptyCvUrl_ClearsCv()
-    {
-        var profile = new Profile.API.Entities.CandidateProfile { CvUrl = "/uploads/cvs/own.pdf" };
-
-        TestHelpers.CreateMapper().Map(new UpdateCandidateProfileCommand { CvUrl = "" }, profile);
-
-        profile.CvUrl.Should().BeEmpty();
+        profile.PictureUrl.Should().Be("/uploads/pictures/own.png");
     }
 }

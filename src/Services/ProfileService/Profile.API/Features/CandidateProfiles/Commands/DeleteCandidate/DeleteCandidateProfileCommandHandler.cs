@@ -1,10 +1,11 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Profile.API.Data;
+using Profile.API.Infrastructure;
 
 namespace Profile.API.Features.CandidateProfiles.Commands.DeleteCandidate
 {
-    public class DeleteCandidateProfileCommandHandler(IProfileContext context, ILogger<DeleteCandidateProfileCommandHandler> logger) : IRequestHandler<DeleteCandidateProfileCommand, bool>
+    public class DeleteCandidateProfileCommandHandler(IProfileContext context, IWebHostEnvironment environment, ILogger<DeleteCandidateProfileCommandHandler> logger) : IRequestHandler<DeleteCandidateProfileCommand, bool>
     {
         public async Task<bool> Handle(DeleteCandidateProfileCommand request, CancellationToken cancellationToken)
         {
@@ -18,6 +19,8 @@ namespace Profile.API.Features.CandidateProfiles.Commands.DeleteCandidate
 
             context.CandidateProfiles.Remove(entity);
             await context.SaveChangesAsync(cancellationToken);
+            ImageStorage.DeleteFile(environment, ImageStorage.PicturesFolder, entity.PictureUrl);
+            CvStorage.DeleteFile(environment, entity.CvUrl);
 
             logger.LogInformation("Successfully deleted candidate profile {ProfileId}.", request.Id);
 

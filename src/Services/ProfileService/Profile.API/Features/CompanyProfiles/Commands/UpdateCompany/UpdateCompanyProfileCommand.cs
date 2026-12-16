@@ -13,6 +13,5 @@ namespace Profile.API.Features.CompanyProfiles.Commands.UpdateCompany
         public string ContactPhone { get; set; } = string.Empty;
         public string? WebsiteUrl { get; set; }
         public string? LinkedInUrl { get; set; }
-        public string? LogoUrl { get; set; }
     }
 }

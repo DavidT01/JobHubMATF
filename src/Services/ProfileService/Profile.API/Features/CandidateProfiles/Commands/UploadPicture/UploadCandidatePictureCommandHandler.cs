@@ -28,13 +28,13 @@ namespace Profile.API.Features.CandidateProfiles.Commands.UploadPicture
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            ImageStorage.DeleteFile(environment, ImageStorage.PicturesFolder, profile.PictureUrl);
-
+            var previousUrl = profile.PictureUrl;
             var fileUrl = ImageStorage.GetUrl(ImageStorage.PicturesFolder, fileName);
             profile.PictureUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
 
             await context.SaveChangesAsync(cancellationToken);
+            ImageStorage.DeleteFile(environment, ImageStorage.PicturesFolder, previousUrl);
             logger.LogInformation("Saved picture for candidate {Id} at path {Path}", profile.Id, fileUrl);
 
             return fileUrl;

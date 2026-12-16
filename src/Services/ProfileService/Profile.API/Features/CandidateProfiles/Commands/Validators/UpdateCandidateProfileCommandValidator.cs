@@ -31,8 +31,6 @@ namespace Profile.API.Features.CandidateProfiles.Commands.Validators
 
             RuleFor(p => p.LinkedInUrl).ValidUrl().WithName("LinkedInUrl");
 
-            RuleFor(p => p.PictureUrl).ValidUrl().WithName("PictureUrl");
-
             RuleForEach(p => p.Skills).MaximumLength(20).WithMessage("Skill cannot exceed 20 characters.");
 
             RuleForEach(p => p.Education).SetValidator(new EducationDtoValidator());

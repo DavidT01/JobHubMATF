@@ -86,28 +86,34 @@ namespace Profile.UnitTests.Commands
         }
 
         [Fact]
-        public async Task DeleteHandle_ExistingProfile_RemovesProfile()
+        public async Task DeleteHandle_ExistingProfile_RemovesProfileAndLogo()
         {
             using var context = TestHelpers.CreateDbContext();
-            var profile = new CompanyProfile { UserId = "company-1" };
+            using var root = TestHelpers.CreateTemporaryRoot();
+            var logoPath = TestHelpers.CreateStoredFile(root.Path, "uploads", "logos", "logo.jpg");
+            var profile = new CompanyProfile { UserId = "company-1", LogoUrl = "/uploads/logos/logo.jpg" };
             context.CompanyProfiles.Add(profile);
             await context.SaveChangesAsync();
             var handler = new DeleteCompanyProfileCommandHandler(
                 context,
+                TestHelpers.CreateEnvironment(root.Path),
                 NullLogger<DeleteCompanyProfileCommandHandler>.Instance);
 
             var result = await handler.Handle(new DeleteCompanyProfileCommand(profile.Id), CancellationToken.None);
 
             result.Should().BeTrue();
             (await context.CompanyProfiles.FindAsync(profile.Id)).Should().BeNull();
+            File.Exists(logoPath).Should().BeFalse();
         }
 
         [Fact]
         public async Task DeleteHandle_MissingProfile_ReturnsFalse()
         {
             using var context = TestHelpers.CreateDbContext();
+            using var root = TestHelpers.CreateTemporaryRoot();
             var handler = new DeleteCompanyProfileCommandHandler(
                 context,
+                TestHelpers.CreateEnvironment(root.Path),
                 NullLogger<DeleteCompanyProfileCommandHandler>.Instance);
 
             var result = await handler.Handle(new DeleteCompanyProfileCommand(Guid.NewGuid()), CancellationToken.None);
