@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Profile.API.DTOs;
 using Profile.API.Features.CandidateProfiles.Commands.CreateCandidate;
 using Profile.API.Features.CandidateProfiles.Commands.DeleteCandidate;
+using Profile.API.Features.CandidateProfiles.Commands.DeleteCv;
+using Profile.API.Features.CandidateProfiles.Commands.DeletePicture;
 using Profile.API.Features.CandidateProfiles.Commands.UpdateCandidate;
 using Profile.API.Features.CandidateProfiles.Commands.UploadCv;
 using Profile.API.Features.CandidateProfiles.Commands.UploadPicture;
@@ -70,6 +72,17 @@ namespace Profile.API.Controllers
             return cv != null ? PhysicalFile(cv.FilePath, "application/pdf", cv.DownloadFileName) : NotFound();
         }
 
+        [HttpDelete("{id}/cv")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteCv(Guid id)
+        {
+            await authorization.EnsureCandidateProfileAsync(id, HttpContext.RequestAborted);
+            logger.LogInformation("Received CV delete request for candidate Id: {Id}", id);
+            var result = await mediator.Send(new DeleteCandidateCvCommand(id));
+            return result ? NoContent() : NotFound();
+        }
+
         [HttpPost("{id}/picture")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(5 * 1024 * 1024)]
@@ -82,6 +95,17 @@ namespace Profile.API.Controllers
             logger.LogInformation("Received picture upload request for candidate Id: {Id}", id);
             var url = await mediator.Send(new UploadCandidatePictureCommand { Id = id, File = file });
             return url != null ? Ok(new UrlResponseDto(url)) : NotFound();
+        }
+
+        [HttpDelete("{id}/picture")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeletePicture(Guid id)
+        {
+            await authorization.EnsureCandidateProfileAsync(id, HttpContext.RequestAborted);
+            logger.LogInformation("Received picture delete request for candidate Id: {Id}", id);
+            var result = await mediator.Send(new DeleteCandidatePictureCommand(id));
+            return result ? NoContent() : NotFound();
         }
 
         [HttpPut("{id}")]

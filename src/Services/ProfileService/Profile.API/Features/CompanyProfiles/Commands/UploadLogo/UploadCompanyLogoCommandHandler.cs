@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Profile.API.Data;
+using Profile.API.Infrastructure;
 
 namespace Profile.API.Features.CompanyProfiles.Commands.UploadLogo
 {
@@ -16,8 +17,7 @@ namespace Profile.API.Features.CompanyProfiles.Commands.UploadLogo
                 return null;
             }
 
-            var rootPath = environment.WebRootPath ?? throw new InvalidOperationException("WebRootPath is not configured.");
-            var logosFolder = Path.Combine(rootPath, "uploads", "logos");
+            var logosFolder = ImageStorage.GetDirectory(environment, ImageStorage.LogosFolder);
             Directory.CreateDirectory(logosFolder);
 
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(request.File.FileName)}";
@@ -28,15 +28,9 @@ namespace Profile.API.Features.CompanyProfiles.Commands.UploadLogo
                 await request.File.CopyToAsync(fileStream, cancellationToken);
             }
 
-            if (!string.IsNullOrEmpty(profile.LogoUrl))
-            {
-                var oldFilePath = Path.Combine(logosFolder, Path.GetFileName(profile.LogoUrl));
+            ImageStorage.DeleteFile(environment, ImageStorage.LogosFolder, profile.LogoUrl);
 
-                if (File.Exists(oldFilePath))
-                    File.Delete(oldFilePath);
-            }
-
-            var fileUrl = $"/uploads/logos/{fileName}";
+            var fileUrl = ImageStorage.GetUrl(ImageStorage.LogosFolder, fileName);
             profile.LogoUrl = fileUrl;
             profile.ModifiedAt = DateTime.UtcNow;
 

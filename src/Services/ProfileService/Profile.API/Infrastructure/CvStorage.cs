@@ -35,4 +35,19 @@ public static class CvStorage
 
         return fileName;
     }
+
+    public static void DeleteFile(IWebHostEnvironment environment, string? cvUrl)
+    {
+        var fileName = GetFileName(cvUrl);
+        if (fileName == null)
+        {
+            return;
+        }
+
+        var filePath = Path.Combine(GetDirectory(environment), fileName);
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+    }
 }
