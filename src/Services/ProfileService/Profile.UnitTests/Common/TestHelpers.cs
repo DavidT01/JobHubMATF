@@ -58,6 +58,15 @@ namespace Profile.UnitTests.Common
             return new TemporaryRoot();
         }
 
+        public static string CreateStoredFile(string rootPath, string storageFolder, string folder, string fileName)
+        {
+            var directory = System.IO.Path.Combine(rootPath, storageFolder, folder);
+            Directory.CreateDirectory(directory);
+            var filePath = System.IO.Path.Combine(directory, fileName);
+            File.WriteAllText(filePath, "content");
+            return filePath;
+        }
+
         public sealed class TemporaryRoot : IDisposable
         {
             public TemporaryRoot()

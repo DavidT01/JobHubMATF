@@ -25,8 +25,6 @@ namespace Profile.API.Features.CompanyProfiles.Commands.Validators
             RuleFor(p => p.WebsiteUrl).ValidUrl().WithName("WebsiteUrl");
 
             RuleFor(p => p.LinkedInUrl).ValidUrl().WithName("LinkedInUrl");
-
-            RuleFor(p => p.LogoUrl).ValidUrl().WithName("LogoUrl");
         }
     }
 }

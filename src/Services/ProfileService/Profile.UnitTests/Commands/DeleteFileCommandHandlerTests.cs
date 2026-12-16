@@ -16,7 +16,7 @@ namespace Profile.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             using var root = TestHelpers.CreateTemporaryRoot();
-            var filePath = CreateStoredFile(root.Path, "uploads", "pictures", "picture.png");
+            var filePath = TestHelpers.CreateStoredFile(root.Path, "uploads", "pictures", "picture.png");
             var profile = new CandidateProfile { UserId = "candidate-1", PictureUrl = "/uploads/pictures/picture.png" };
             context.CandidateProfiles.Add(profile);
             await context.SaveChangesAsync();
@@ -53,7 +53,7 @@ namespace Profile.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             using var root = TestHelpers.CreateTemporaryRoot();
-            var filePath = CreateStoredFile(root.Path, "storage", "cvs", "resume.pdf");
+            var filePath = TestHelpers.CreateStoredFile(root.Path, "storage", "cvs", "resume.pdf");
             var profile = new CandidateProfile { UserId = "candidate-1", CvUrl = "/uploads/cvs/resume.pdf" };
             context.CandidateProfiles.Add(profile);
             await context.SaveChangesAsync();
@@ -93,7 +93,7 @@ namespace Profile.UnitTests.Commands
         {
             using var context = TestHelpers.CreateDbContext();
             using var root = TestHelpers.CreateTemporaryRoot();
-            var filePath = CreateStoredFile(root.Path, "uploads", "logos", "logo.jpg");
+            var filePath = TestHelpers.CreateStoredFile(root.Path, "uploads", "logos", "logo.jpg");
             var profile = new CompanyProfile { UserId = "company-1", LogoUrl = "/uploads/logos/logo.jpg" };
             context.CompanyProfiles.Add(profile);
             await context.SaveChangesAsync();
@@ -123,15 +123,6 @@ namespace Profile.UnitTests.Commands
             var result = await handler.Handle(new DeleteCompanyLogoCommand(Guid.NewGuid()), CancellationToken.None);
 
             result.Should().BeFalse();
-        }
-
-        private static string CreateStoredFile(string rootPath, string storageFolder, string folder, string fileName)
-        {
-            var directory = Path.Combine(rootPath, storageFolder, folder);
-            Directory.CreateDirectory(directory);
-            var filePath = Path.Combine(directory, fileName);
-            File.WriteAllText(filePath, "content");
-            return filePath;
         }
     }
 }
