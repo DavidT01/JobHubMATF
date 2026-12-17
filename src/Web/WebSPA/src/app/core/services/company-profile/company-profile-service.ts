@@ -40,4 +40,8 @@ export class CompanyProfileService {
     formData.append('file', file);
     return this.http.post<UrlResponseDto>(`${this.api}/${id}/logo`, formData);
   }
+
+  deleteLogo(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${id}/logo`);
+  }
 }

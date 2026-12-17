@@ -88,7 +88,6 @@ export class CandidateProfileComponent implements OnInit {
       projects: this.fb.array([]),
       skills: this.fb.array([]),
       languages: this.fb.array([]),
-      cvUrl: [''],
       githubUrl: [''],
       gitlabUrl: [''],
       linkedInUrl: ['']
@@ -227,7 +226,24 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   deletePicture(): void {
-    this.profileData.update(current => current ? { ...current, pictureUrl: '' } : null);
+    const id = this.profileData()?.id;
+    if (!id)
+      return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { message: 'Are you sure you want to remove your profile picture?' }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.profileService.deletePicture(id).subscribe({
+          next: () => {
+            this.profileData.update(current => current ? { ...current, pictureUrl: '' } : null);
+          }
+        });
+      }
+    });
   }
 
   onCvSelected(event: any): void {
@@ -237,7 +253,6 @@ export class CandidateProfileComponent implements OnInit {
       this.profileService.uploadCv(id, file).subscribe({
         next: (res) => {
           this.profileData.update(current => current ? { ...current, cvUrl: res.url } : null);
-          this.form.patchValue({ cvUrl: res.url });
         }
       });
     }
@@ -253,8 +268,24 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   deleteCv(): void {
-    this.profileData.update(current => current ? { ...current, cvUrl: '' } : null);
-    this.form.patchValue({ cvUrl: '' });
+    const id = this.profileData()?.id;
+    if (!id)
+      return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { message: 'Are you sure you want to remove your CV?' }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.profileService.deleteCv(id).subscribe({
+          next: () => {
+            this.profileData.update(current => current ? { ...current, cvUrl: '' } : null);
+          }
+        });
+      }
+    });
   }
 
   toggleEditMode(): void {

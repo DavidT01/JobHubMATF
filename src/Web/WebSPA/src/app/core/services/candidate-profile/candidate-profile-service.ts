@@ -35,9 +35,17 @@ export class CandidateProfileService {
     return this.http.get(`${this.api}/${id}/cv`, { responseType: 'blob' });
   }
 
+  deleteCv(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${id}/cv`);
+  }
+
   uploadPicture(id: string, file: File): Observable<UrlResponseDto> {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<UrlResponseDto>(`${this.api}/${id}/picture`, formData);
+  }
+
+  deletePicture(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${id}/picture`);
   }
 }

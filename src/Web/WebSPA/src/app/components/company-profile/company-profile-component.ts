@@ -127,7 +127,24 @@ export class CompanyProfileComponent implements OnInit {
   }
 
   deleteLogo(): void {
-    this.profileData.update(current => current ? { ...current, logoUrl: '' } : null);
+    const id = this.profileData()?.id;
+    if (!id)
+      return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { message: 'Are you sure you want to remove your company logo?' }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.profileService.deleteLogo(id).subscribe({
+          next: () => {
+            this.profileData.update(current => current ? { ...current, logoUrl: '' } : null);
+          }
+        });
+      }
+    });
   }
 
   toggleEditMode(): void {

@@ -34,4 +34,20 @@ describe('CandidateProfileService', () => {
     request.flush(file);
     expect(actual).toBe(file);
   });
+
+  it('deletes the CV through its endpoint', () => {
+    service.deleteCv('profile-1').subscribe();
+
+    const request = http.expectOne(`${environment.profileApiUrl}/candidate-profiles/profile-1/cv`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
+
+  it('deletes the picture through its endpoint', () => {
+    service.deletePicture('profile-1').subscribe();
+
+    const request = http.expectOne(`${environment.profileApiUrl}/candidate-profiles/profile-1/picture`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
 });
