@@ -46,4 +46,12 @@ describe('CompanyProfileService', () => {
     expect(request.request.method).toBe('GET');
     request.flush(expected);
   });
+
+  it('deletes the logo through its endpoint', () => {
+    service.deleteLogo('company-profile-id').subscribe();
+
+    const request = http.expectOne('/api/company-profiles/company-profile-id/logo');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
 });
