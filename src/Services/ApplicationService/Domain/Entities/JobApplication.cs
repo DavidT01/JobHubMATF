@@ -107,6 +107,11 @@ public sealed class JobApplication
 
     public bool CanTransitionTo(ApplicationStatus newStatus)
     {
+        if (newStatus is ApplicationStatus.Accepted or ApplicationStatus.Rejected)
+        {
+            return Status is not (ApplicationStatus.Accepted or ApplicationStatus.Rejected);
+        }
+
         return Status switch
         {
             ApplicationStatus.Submitted => newStatus is

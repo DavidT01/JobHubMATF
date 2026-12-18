@@ -7,4 +7,4 @@ public enum CurrentCvStatus { Available, Missing, ProfileMissing, ProfileReferen
 public sealed record EmployerApplicationDto(
     Guid Id, string JobId, Guid CandidateId, string? CandidateUserId, string? CandidateName, string? CoverLetter,
     ApplicationStatus Status, DateTimeOffset SubmittedAtUtc, DateTimeOffset UpdatedAtUtc,
-    string? CurrentCvUrl, CurrentCvStatus CvStatus);
+    CurrentCvStatus CvStatus);

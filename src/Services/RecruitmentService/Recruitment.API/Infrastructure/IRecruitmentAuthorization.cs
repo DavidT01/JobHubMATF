@@ -16,7 +16,5 @@ public interface IRecruitmentAuthorization
 
     Task EnsureInterviewOwnerAsync(Guid interviewScheduleId, CancellationToken cancellationToken);
 
-    Task EnsureEvaluationOwnerAsync(Guid candidateProfileId, CancellationToken cancellationToken);
-
     Task EnsureCandidateOwnsProfileAsync(Guid candidateProfileId, CancellationToken cancellationToken);
 }

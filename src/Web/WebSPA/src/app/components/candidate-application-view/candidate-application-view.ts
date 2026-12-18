@@ -11,11 +11,9 @@ import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApplicationStatus } from '../../core/models/application-list-item-dto';
 import { CandidateApplicationDetailsDto } from '../../core/models/candidate-application-details-dto';
 import { CandidateApplicationProgressDto } from '../../core/models/candidate-application-progress-dto';
-import { CandidateProfileDto } from '../../core/models/candidate-profile-dto';
 import { InterviewScheduleDto } from '../../core/models/interview-schedule-dto';
 import { Job } from '../../models/job.model';
 import { ApplicationsService } from '../../core/services/applications/applications-service';
-import { CandidateProfileService } from '../../core/services/candidate-profile/candidate-profile-service';
 import { RecruitmentProcessService } from '../../core/services/recruitment-process/recruitment-process-service';
 import { JobService } from '../../services/job.service';
 import { StatusChipComponent } from '../../shared/status-chip/status-chip.component';
@@ -23,7 +21,6 @@ import { StatusChipComponent } from '../../shared/status-chip/status-chip.compon
 interface ApplicationViewData {
   application: CandidateApplicationDetailsDto;
   job: Job;
-  profile: CandidateProfileDto;
   recruitment: CandidateApplicationProgressDto;
 }
 
@@ -43,7 +40,6 @@ type ViewState =
 export class CandidateApplicationViewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly applications = inject(ApplicationsService);
-  private readonly profiles = inject(CandidateProfileService);
   private readonly recruitment = inject(RecruitmentProcessService);
   private readonly catalog = inject(JobService);
 
@@ -66,6 +62,25 @@ export class CandidateApplicationViewComponent implements OnInit {
     }[status] ?? 'Unknown status';
   }
 
+  protected recruitmentStatusLabel(status: string | number): string {
+    const label = typeof status === 'number'
+      ? ['InProgress', 'Completed', 'Rejected', 'Hired'][status] ?? 'Unknown'
+      : status;
+    return ({
+      InProgress: 'In progress',
+      Completed: 'Completed',
+      Rejected: 'Rejected',
+      Hired: 'Hired'
+    } as Record<string, string>)[label] ?? label;
+  }
+
+  protected sortedRounds() {
+    const data = this.state();
+    return data.kind === 'loaded'
+      ? [...data.data.recruitment.process.rounds].sort((a, b) => a.orderIndex - b.orderIndex)
+      : [];
+  }
+
   protected roundState(
     roundIndex: number,
     currentRoundId: string | undefined,
@@ -74,7 +89,7 @@ export class CandidateApplicationViewComponent implements OnInit {
     const data = this.state();
     if (data.kind !== 'loaded' || !roundId || !currentRoundId) return 'upcoming';
 
-    const currentIndex = data.data.recruitment.process.rounds.findIndex(round => round.id === currentRoundId);
+    const currentIndex = this.sortedRounds().findIndex(round => round.id === currentRoundId);
     if (roundId === currentRoundId) return 'current';
     return roundIndex < currentIndex ? 'completed' : 'upcoming';
   }
@@ -87,16 +102,11 @@ export class CandidateApplicationViewComponent implements OnInit {
       : undefined;
   }
 
-  protected profileName(profile: CandidateProfileDto): string {
-    return [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Candidate';
-  }
-
   private loadApplication(applicationId: string) {
     return this.applications.getCandidateApplication(applicationId).pipe(
       switchMap(application => forkJoin({
         application: of(application),
         job: this.catalog.getById(application.jobId),
-        profile: this.profiles.getProfile(application.candidateProfileId),
         recruitment: this.recruitment.getCandidateApplicationProgress(application.id),
       })),
       map(data => ({ kind: 'loaded', data } as ViewState)),

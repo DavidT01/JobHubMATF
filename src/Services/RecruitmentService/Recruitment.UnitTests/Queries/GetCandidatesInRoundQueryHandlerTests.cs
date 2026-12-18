@@ -4,6 +4,9 @@ using Recruitment.API.Entities;
 using Recruitment.API.Enums;
 using Recruitment.API.Features.Queries.GetCandidatesInRound;
 using Recruitment.UnitTests.Common;
+using Moq;
+using Recruitment.API.Infrastructure;
+using JobHub.Grpc.Contracts.Profile;
 
 namespace Recruitment.UnitTests.Queries;
 
@@ -45,12 +48,28 @@ public class GetCandidatesInRoundQueryHandlerTests
         var handler = new GetCandidatesInRoundQueryHandler(
             context,
             mapper,
+            CreateProfileClient(),
             NullLogger<GetCandidatesInRoundQueryHandler>.Instance);
 
         var result = await handler.Handle(new GetCandidatesInRoundQuery(roundId), CancellationToken.None);
 
-        result.Should().HaveCount(2);
+        result.Should().HaveCount(1);
         result.Select(candidate => candidate.CandidateProfileId)
-            .Should().ContainInOrder(firstCandidate, secondCandidate);
+            .Should().ContainSingle().Which.Should().Be(firstCandidate);
+    }
+
+    private static IProfileServiceClient CreateProfileClient()
+    {
+        var mock = new Mock<IProfileServiceClient>();
+        mock.Setup(client => client.GetCandidateProfileAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CandidateProfileResponse
+            {
+                UserId = "candidate-user",
+                FirstName = "Ada",
+                LastName = "Lovelace"
+            });
+        return mock.Object;
     }
 }

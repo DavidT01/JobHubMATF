@@ -49,6 +49,7 @@ namespace Profile.UnitTests.Common
         {
             var environment = new Mock<IWebHostEnvironment>();
             environment.SetupGet(item => item.WebRootPath).Returns(rootPath!);
+            environment.SetupGet(item => item.ContentRootPath).Returns(rootPath!);
             return environment.Object;
         }
 

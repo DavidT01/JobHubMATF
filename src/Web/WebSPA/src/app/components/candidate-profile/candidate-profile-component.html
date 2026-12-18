@@ -14,7 +14,7 @@
           <div class="candidate-picture-wrapper" [class.edit-mode]="isEditMode()">
             <div class="avatar-container" (click)="isEditMode() ? fileInput.click() : null">
               @if (profileData()?.pictureUrl) {
-                <img [src]="apiUrl + '/' + profileData()?.pictureUrl" alt="Profile Picture" class="profile-picture">
+                <img [src]="filesUrl + profileData()?.pictureUrl" alt="Profile Picture" class="profile-picture">
               } @else {
                 <div class="avatar-placeholder">
                   <mat-icon>person</mat-icon>
@@ -209,7 +209,10 @@
               <div class="info-item">
                 <strong>CV:</strong>
                 @if (profileData()?.cvUrl) {
-                  <a [href]="apiUrl + '/' + profileData()?.cvUrl" target="_blank">Download CV</a>
+                  <button mat-button type="button" (click)="openCv()">Download CV</button>
+                  @if (cvError(); as message) {
+                    <span role="alert">{{ message }}</span>
+                  }
                 } @else {
                   <span class="not-provided">Not provided</span>
                 }
@@ -480,9 +483,12 @@
               <span class="upload-label">CV:</span>
               
               @if (profileData()?.cvUrl) {
-                 <a [href]="apiUrl + '/' + profileData()?.cvUrl" target="_blank" class="current-file-link">
+                 <button mat-button type="button" class="current-file-link" (click)="openCv()">
                     View file
-                 </a> 
+                 </button>
+                 @if (cvError(); as message) {
+                    <span role="alert">{{ message }}</span>
+                 }
               } @else {
                  <span class="not-provided current-file-link">Not uploaded</span>
               }

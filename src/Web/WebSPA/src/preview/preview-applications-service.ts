@@ -24,7 +24,6 @@ export class PreviewApplicationsService {
     submittedAtUtc: new Date(Date.UTC(2026, 8, index % 6 + 1, 10)).toISOString(),
     updatedAtUtc: new Date(Date.UTC(2026, 8, index % 6 + 2, 12)).toISOString(),
     cvStatus: (['Available', 'Missing', 'ProfileMissing', 'ProfileReferenceMissing'] as const)[index % 4],
-    currentCvUrl: index % 4 === 0 ? new URL('/preview-cv.txt', window.location.origin).href : null,
   }));
   private readonly candidateItems: ApplicationListItemDto[] = this.statuses.map((status, index) => ({
     id: `demo-own-${index + 1}`, jobId: `${index + 1}`.repeat(24), status,
@@ -54,8 +53,7 @@ export class PreviewApplicationsService {
         jobId: request.jobId, status: 'Submitted', submittedAtUtc: now, updatedAtUtc: now };
       this.candidateItems.unshift(result);
       this.employerItems.unshift({ ...result, candidateId: 'demo-current-candidate', candidateName: 'Demo current candidate',
-        coverLetter: request.coverLetter ?? null, cvStatus: 'Available',
-        currentCvUrl: new URL('/preview-cv.txt', window.location.origin).href });
+        coverLetter: request.coverLetter ?? null, cvStatus: 'Available' });
       return of(result).pipe(delay(300));
     });
   }

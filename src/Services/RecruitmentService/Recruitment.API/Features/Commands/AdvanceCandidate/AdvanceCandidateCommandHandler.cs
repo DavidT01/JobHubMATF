@@ -45,46 +45,52 @@ namespace Recruitment.API.Features.Commands.AdvanceCandidate
 
             var progress = await _context.Progresses
                 .FirstOrDefaultAsync(p => p.CandidateProfileId == request.CandidateProfileId && p.RecruitmentProcessId == request.RecruitmentProcessId, cancellationToken);
-            
+
             if (progress == null)
             {
-                progress = _mapper.Map<Entities.CandidateProgress>(request);
-                progress.CurrentSelectionRoundId = process.Rounds.OrderBy(r => r.Index).FirstOrDefault()?.Id;
-                progress.Status = CandidateProgressStatus.InProgress;
-                _context.Progresses.Add(progress);
-                if (progress.CurrentSelectionRoundId is not null)
-                {
-                    _context.OutboxMessages.Add(Data.Outbox.OutboxMessage.Create(
-                        CandidateProgressLifecycleEvent.RoundAdvanced(progress, process.JobId, candidateProfile.UserId)));
-                }
+                throw new RecruitmentValidationException(
+                    "Candidate progress for the given process was not found.");
+            }
+
+            if (progress.Status != CandidateProgressStatus.InProgress)
+            {
+                throw new RecruitmentValidationException(
+                    $"Candidate process is not InProgress. Current status: {progress.Status}");
+            }
+
+            if (!process.Rounds.Any())
+            {
+                throw new RecruitmentConflictException(
+                    $"Recruitment process {process.Id} has no selection rounds.");
+            }
+
+            var currentRound = process.Rounds
+                .FirstOrDefault(round => round.Id == progress.CurrentSelectionRoundId);
+            if (currentRound is null)
+            {
+                throw new RecruitmentValidationException(
+                    "Candidate is not assigned to a round in this recruitment process.");
+            }
+
+            var nextRound = process.Rounds
+                .Where(round => round.Index > currentRound.Index)
+                .OrderBy(round => round.Index)
+                .FirstOrDefault();
+
+            if (nextRound is not null)
+            {
+                progress.CurrentSelectionRoundId = nextRound.Id;
+                progress.ModifiedAt = DateTime.UtcNow;
+                _context.Progresses.Update(progress);
+                _context.OutboxMessages.Add(Data.Outbox.OutboxMessage.Create(
+                    CandidateProgressLifecycleEvent.RoundAdvanced(
+                        progress, process.JobId, candidateProfile.UserId)));
             }
             else
             {
-                if (progress.Status != CandidateProgressStatus.InProgress)
-                {
-                     throw new RecruitmentValidationException($"Candidate process is not InProgress. Current status: {progress.Status}");
-                }
-
-                var currentRound = process.Rounds.FirstOrDefault(r => r.Id == progress.CurrentSelectionRoundId);
-                var nextRound = process.Rounds
-                    .Where(r => r.Index > (currentRound?.Index ?? -1))
-                    .OrderBy(r => r.Index)
-                    .FirstOrDefault();
-
-                if (nextRound != null)
-                {
-                    progress.CurrentSelectionRoundId = nextRound.Id;
-                    progress.ModifiedAt = DateTime.UtcNow;
-                    _context.Progresses.Update(progress);
-                    _context.OutboxMessages.Add(Data.Outbox.OutboxMessage.Create(
-                        CandidateProgressLifecycleEvent.RoundAdvanced(progress, process.JobId, candidateProfile.UserId)));
-                }
-                else
-                {
-                    progress.Status = CandidateProgressStatus.Completed;
-                    progress.ModifiedAt = DateTime.UtcNow;
-                    _context.Progresses.Update(progress);
-                }
+                progress.Status = CandidateProgressStatus.Completed;
+                progress.ModifiedAt = DateTime.UtcNow;
+                _context.Progresses.Update(progress);
             }
 
             await _context.SaveChangesAsync(cancellationToken);

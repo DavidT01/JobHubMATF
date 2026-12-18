@@ -19,6 +19,7 @@ import { CandidateProfileService } from '../../core/services/candidate-profile/c
 import { AuthService } from '../../core/services/auth.service';
 import { CandidateProfileDto } from '../../core/models/candidate-profile-dto';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog-component';
+import { openFileInNewTab } from '../../shared/open-file-in-new-tab';
 
 @Component({
   selector: 'app-candidate-profile-component',
@@ -46,7 +47,7 @@ export class CandidateProfileComponent implements OnInit {
   private profileService = inject(CandidateProfileService);
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
-  public apiUrl = environment.profileApiUrl;
+  public filesUrl = environment.profileFilesUrl;
 
   profileData = signal<CandidateProfileDto | null>(null);
   isLoading = signal<boolean>(true);
@@ -56,6 +57,7 @@ export class CandidateProfileComponent implements OnInit {
   /** Only the owner sees the edit and delete actions. */
   isOwner = signal<boolean>(false);
   loadError = signal<string | null>(null);
+  cvError = signal<string | null>(null);
 
   userId: string = '';
   form!: FormGroup;
@@ -239,6 +241,15 @@ export class CandidateProfileComponent implements OnInit {
         }
       });
     }
+  }
+
+  openCv(): void {
+    const id = this.profileData()?.id;
+    if (!id) return;
+
+    this.cvError.set(null);
+    openFileInNewTab(this.profileService.downloadCv(id), 'cv.pdf',
+      () => this.cvError.set('The CV could not be opened. Please try again.'));
   }
 
   deleteCv(): void {

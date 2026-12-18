@@ -12,7 +12,7 @@ namespace ApplicationService.Application.Handlers;
 
 public sealed class GetEmployerApplicationsHandler(
     ApplicationDbContext dbContext, JobOwnershipGuard ownership,
-    ICandidateProfileReader profileReader, ICvLinkResolver cvLinks)
+    ICandidateProfileReader profileReader)
     : IRequestHandler<GetEmployerApplicationsQuery, PagedResult<EmployerApplicationDto>>
 {
     public async Task<PagedResult<EmployerApplicationDto>> Handle(
@@ -50,7 +50,6 @@ public sealed class GetEmployerApplicationsHandler(
             {
                 var row = rows[index];
                 string? name = null;
-                string? cv = null;
                 var cvStatus = CurrentCvStatus.ProfileReferenceMissing;
                 if (!string.IsNullOrWhiteSpace(row.CandidateUserId))
                 {
@@ -65,14 +64,15 @@ public sealed class GetEmployerApplicationsHandler(
                         cvStatus = CurrentCvStatus.Missing;
                         if (!string.IsNullOrWhiteSpace(profile.CvUrl))
                         {
-                            cv = cvLinks.Resolve(profile.CvUrl);
                             cvStatus = CurrentCvStatus.Available;
                         }
                     }
                 }
 
+
                 items[index] = new EmployerApplicationDto(row.Id, row.JobId, row.CandidateId, row.CandidateUserId,
-                    name, row.CoverLetter, row.Status, row.SubmittedAtUtc, row.UpdatedAtUtc, cv, cvStatus);
+                    name, row.CoverLetter, row.Status, row.SubmittedAtUtc, row.UpdatedAtUtc, cvStatus);
+
             });
         return new PagedResult<EmployerApplicationDto>(items, total, request.PageNumber, request.PageSize);
     }

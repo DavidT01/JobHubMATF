@@ -1,5 +1,6 @@
 using ApplicationService.Application.Authorization;
 using ApplicationService.Application.Catalog;
+using ApplicationService.Application.DTOs;
 using ApplicationService.Application.Exceptions;
 using ApplicationService.Application.Handlers;
 using ApplicationService.Application.Profiles;
@@ -90,8 +91,7 @@ public sealed class ApplicationQueryHandlerTests
         var handler = new GetEmployerApplicationsHandler(
             dbContext,
             CreateOwnershipGuard(),
-            new CandidateReader(null),
-            new CvLinkResolver());
+            new CandidateReader(null));
 
         var result = await handler.Handle(
             new GetEmployerApplicationsQuery(
@@ -105,6 +105,29 @@ public sealed class ApplicationQueryHandlerTests
         Assert.Equal([first.Id, second.Id], result.Items.Select(item => item.Id));
     }
 
+    [Theory]
+    [InlineData("/uploads/cvs/current.pdf", CurrentCvStatus.Available)]
+    [InlineData("", CurrentCvStatus.Missing)]
+    public async Task Employer_query_reports_current_cv_status_from_candidate_profile(
+        string cvUrl, CurrentCvStatus expectedStatus)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var dbContext = CreateDbContext();
+        dbContext.Add(CreateApplication("candidate-user", DateTimeOffset.Parse("2026-09-01T08:00:00Z")));
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var handler = new GetEmployerApplicationsHandler(
+            dbContext,
+            CreateOwnershipGuard(),
+            new CandidateReader(new CandidateProfileReference(CandidateId, "candidate-user", cvUrl, "Ana", "Test")));
+
+        var result = await handler.Handle(new GetEmployerApplicationsQuery(JobId), cancellationToken);
+
+        var item = Assert.Single(result.Items);
+        Assert.Equal(CandidateId, item.CandidateId);
+        Assert.Equal(expectedStatus, item.CvStatus);
+    }
+
     [Fact]
     public async Task Employer_query_rejects_sort_directions_outside_the_whitelist()
     {
@@ -113,8 +136,7 @@ public sealed class ApplicationQueryHandlerTests
         var handler = new GetEmployerApplicationsHandler(
             dbContext,
             CreateOwnershipGuard(),
-            new CandidateReader(null),
-            new CvLinkResolver());
+            new CandidateReader(null));
 
         var exception = await Assert.ThrowsAsync<RequestValidationException>(() => handler.Handle(
             new GetEmployerApplicationsQuery(JobId, SortDirection: (SortDirection)999),
@@ -163,10 +185,5 @@ public sealed class ApplicationQueryHandlerTests
     {
         public Task<CatalogJob?> GetByIdAsync(
             string jobId, CancellationToken cancellationToken) => Task.FromResult<CatalogJob?>(job);
-    }
-
-    private sealed class CvLinkResolver : ICvLinkResolver
-    {
-        public string Resolve(string cvPath) => cvPath;
     }
 }

@@ -23,19 +23,24 @@
   .page-header h1 { margin-bottom: 8px; }
   .page-header p:last-child { margin-bottom: 0; }
 
-  .summary-grid {
+  .application-card { margin-bottom: 16px; }
+  .application-summary {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
   }
-
-  dl { margin: 0; }
-  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
-  dt { color: var(--mat-sys-on-surface-variant); }
-  dd { margin: 0; text-align: right; }
+  .application-summary div {
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    min-width: 0;
+    padding-right: 16px;
+  }
+  .application-summary div:last-child { border-right: 0; padding-right: 0; }
+  dt { color: var(--mat-sys-on-surface-variant); font-size: 13px; margin-bottom: 6px; }
+  dd { margin: 0; }
 
   .progress-card { margin-bottom: 24px; }
+  .progress-card mat-card-header { margin-bottom: 8px; }
   .rounds { list-style: none; margin: 0; padding: 8px 0 0; }
   .round { display: flex; gap: 16px; min-height: 112px; position: relative; }
   .round:not(:last-child)::after {
@@ -72,6 +77,12 @@
 
   @media (max-width: 700px) {
     .page-header { flex-direction: column; }
-    .summary-grid { grid-template-columns: 1fr; }
+    .application-summary { grid-template-columns: 1fr; }
+    .application-summary div {
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      border-right: 0;
+      padding: 0 0 12px;
+    }
+    .application-summary div:last-child { border-bottom: 0; padding-bottom: 0; }
   }
 }

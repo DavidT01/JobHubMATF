@@ -38,7 +38,7 @@ export class CompanyProfileComponent implements OnInit {
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
   private currentUserId = '';
-  public apiUrl = environment.profileApiUrl;
+  public filesUrl = environment.profileFilesUrl;
 
   profileData = signal<CompanyProfileDto | null>(null);
   isLoading = signal<boolean>(true);

@@ -14,7 +14,7 @@
           <div class="company-logo-wrapper" [class.edit-mode]="isEditMode()">
             <div class="logo-container" (click)="isEditMode() ? logoInput.click() : null">
               @if (profileData()?.logoUrl) {
-                <img [src]="apiUrl + '/' + profileData()?.logoUrl" alt="Company Logo" class="company-logo">
+                <img [src]="filesUrl + profileData()?.logoUrl" alt="Company Logo" class="company-logo">
               } @else {
                 <div class="logo-placeholder">
                   <mat-icon>business</mat-icon>

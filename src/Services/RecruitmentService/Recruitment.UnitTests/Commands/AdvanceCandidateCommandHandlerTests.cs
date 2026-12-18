@@ -29,7 +29,7 @@ namespace Recruitment.UnitTests.Commands
         }
 
         [Fact]
-        public async Task Handle_NoExistingProgress_CreatesProgressOnFirstRound()
+        public async Task Handle_NoExistingProgress_ThrowsRecruitmentValidationException()
         {
             using var context = TestHelpers.CreateDbContext();
             var mapper = TestHelpers.CreateMapper();
@@ -52,10 +52,9 @@ namespace Recruitment.UnitTests.Commands
             var handler = new AdvanceCandidateCommandHandler(context, mapper, profileServiceMock.Object, NullLogger<AdvanceCandidateCommandHandler>.Instance);
             var command = new AdvanceCandidateCommand { CandidateProfileId = candidateId, RecruitmentProcessId = process.Id };
 
-            var result = await handler.Handle(command, CancellationToken.None);
+            var act = () => handler.Handle(command, CancellationToken.None);
 
-            result.CurrentSelectionRoundId.Should().Be(round1.Id);
-            result.Status.Should().Be(CandidateProgressStatus.InProgress);
+            await act.Should().ThrowAsync<RecruitmentValidationException>();
         }
 
         [Fact]

@@ -5,6 +5,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSelect } from '@angular/material/select';
 import { By } from '@angular/platform-browser';
 import { EmployerApplicationDto } from '../../core/models/employer-application-dto';
+import { environment } from '../../../environments/environment';
 import { EmployerApplicationsComponent } from './employer-applications-component';
 
 describe('EmployerApplicationsComponent', () => {
@@ -14,7 +15,7 @@ describe('EmployerApplicationsComponent', () => {
     id: 'application-1', jobId: job, candidateId: 'candidate-1', candidateName: 'Ana Test',
     coverLetter: 'First line\nSecond line', status: 'InReview',
     submittedAtUtc: '2026-09-02T10:00:00Z', updatedAtUtc: '2026-09-03T10:00:00Z',
-    cvStatus: 'Available', currentCvUrl: 'https://profiles.example/uploads/cvs/current.pdf', ...overrides,
+    cvStatus: 'Available', ...overrides,
   });
   let fixture: ComponentFixture<EmployerApplicationsComponent>;
   let http: HttpTestingController;
@@ -32,6 +33,9 @@ describe('EmployerApplicationsComponent', () => {
     expect(button).toBeDefined();
     button!.click(); fixture.detectChanges();
   };
+  const cvButton = () => (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[])
+    .find(button => button.textContent?.trim().startsWith('Open current CV'));
+  const cvUrl = (profileId = 'candidate-1') => `${environment.profileApiUrl}/candidate-profiles/${profileId}/cv`;
   const changeSelect = (index: number, value: string) => {
     const select = fixture.debugElement.queryAll(By.directive(MatSelect))[index];
     select.triggerEventHandler('selectionChange', { value });
@@ -49,7 +53,7 @@ describe('EmployerApplicationsComponent', () => {
   });
   afterEach(() => http.verify());
 
-  it('loads the normalized job, shows read-only details and a safe current CV link', () => {
+  it('loads the normalized job, shows read-only details and a current CV button', () => {
     expect(content()).toContain('Loading applications');
     respond();
     expect(content()).toContain('Ana Test');
@@ -57,10 +61,8 @@ describe('EmployerApplicationsComponent', () => {
     expect(statusChips()).toContain('In review');
     expect(content()).toContain('First line\nSecond line');
     expect(fixture.nativeElement.querySelectorAll('time').length).toBe(2);
-    const link = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
-    expect(link.href).toBe(item().currentCvUrl);
-    expect(link.target).toBe('_blank');
-    expect(link.rel).toBe('noopener noreferrer');
+    expect(cvButton()).toBeDefined();
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
     expect(fixture.nativeElement.querySelector('mat-card mat-select')).toBeNull();
     expect(content()).toContain('Move to interview');
     expect(content()).toContain('Accept');
@@ -119,7 +121,7 @@ describe('EmployerApplicationsComponent', () => {
     expect(content()).toContain('reached a final status');
   });
 
-  it('renders all CV absence states and null details without fabricated links', () => {
+  it('renders all CV absence states and null details without a CV button', () => {
     respond([
       item({ id: '1', cvStatus: 'Missing', candidateName: null, coverLetter: null }),
       item({ id: '2', cvStatus: 'ProfileMissing' }),
@@ -128,15 +130,39 @@ describe('EmployerApplicationsComponent', () => {
     for (const text of ['no current CV', 'no longer available', 'no profile reference', 'Candidate profile', 'No cover letter provided']) {
       expect(content()).toContain(text);
     }
-    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    expect(cvButton()).toBeUndefined();
   });
 
-  it.each(['javascript:alert(1)', 'data:text/html,test', '/uploads/cvs/a.pdf', 'https://user:pass@example.com/a.pdf', 'invalid', null])(
-    'does not render unsafe or missing CV URL %s', currentCvUrl => {
-      respond([item({ currentCvUrl })]);
-      expect(fixture.nativeElement.querySelector('a')).toBeNull();
-      expect(content()).toContain('current CV link is unavailable');
-    });
+  it('opens the current CV through an authenticated download by candidate profile', () => {
+    const tab = { location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    URL.createObjectURL = vi.fn(() => 'blob:cv');
+    URL.revokeObjectURL = vi.fn();
+    respond();
+
+    cvButton()!.click();
+
+    const request = http.expectOne(cvUrl());
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['cv'], { type: 'application/pdf' }));
+    expect(tab.location.href).toBe('blob:cv');
+    vi.restoreAllMocks();
+  });
+
+  it('shows an error when the CV cannot be opened', () => {
+    const tab = { location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    respond();
+
+    cvButton()!.click();
+    http.expectOne(cvUrl()).flush(new Blob(), { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+
+    expect(tab.close).toHaveBeenCalled();
+    expect(content()).toContain('The CV could not be opened');
+    vi.restoreAllMocks();
+  });
 
   it('escapes candidate and letter content instead of rendering HTML', () => {
     respond([item({ candidateName: '<img src=x onerror=alert(1)>', coverLetter: '<script>alert(1)</script>' })]);
@@ -144,13 +170,13 @@ describe('EmployerApplicationsComponent', () => {
     expect(fixture.nativeElement.querySelector('img, script')).toBeNull();
   });
 
-  it('distinguishes the empty state and allows a refresh for a changed current CV', () => {
+  it('distinguishes the empty state and allows a refresh', () => {
     respond([]);
     expect(content()).toContain('No applications for this job yet.');
     expect(fixture.nativeElement.querySelector('mat-paginator')).toBeNull();
     click('Refresh applications');
-    respond([item({ currentCvUrl: 'http://localhost:5213/uploads/cvs/new.pdf' })]);
-    expect(fixture.nativeElement.querySelector('a').href).toContain('new.pdf');
+    respond([item()]);
+    expect(cvButton()).toBeDefined();
   });
 
   it.each([

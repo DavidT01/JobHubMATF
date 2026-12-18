@@ -12,6 +12,12 @@
   gap: 8px;
 }
 
+.success-text {
+  color: var(--mat-sys-primary);
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
 .danger {
   color: var(--mat-sys-error);
 }

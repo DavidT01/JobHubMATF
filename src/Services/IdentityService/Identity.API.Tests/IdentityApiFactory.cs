@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Identity.API.Data;
+using Identity.API.Infrastructure.Messaging;
 using JobHub.Messaging.Contracts.ProfileProvisioning;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;

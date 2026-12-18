@@ -22,7 +22,6 @@ public sealed class ServiceRegistrationTests
             ["JwtSettings:Audience"] = "test-audience",
             ["JwtSettings:Secret"] = "test-only-signing-key-at-least-32-bytes",
             ["Services:ProfileBaseUrl"] = "http://localhost:5213",
-            ["Services:ProfilePublicBaseUrl"] = "http://localhost:5213",
             ["Services:CatalogBaseUrl"] = "http://localhost:5246",
             ["GrpcServices:ProfileApi"] = "https://localhost:7043",
             ["GrpcServices:CatalogApi"] = "https://localhost:7018",

@@ -22,37 +22,34 @@
       <app-status-chip [status]="view.data.application.status" />
     </header>
 
-    <section class="summary-grid" aria-label="Application summary">
-      <mat-card appearance="outlined">
-        <mat-card-header><mat-card-title>Application</mat-card-title></mat-card-header>
-        <mat-card-content>
-          <dl>
-            <div><dt>Submitted</dt><dd>{{ view.data.application.submittedAtUtc | date:'medium' }}</dd></div>
-            <div><dt>Last updated</dt><dd>{{ view.data.application.updatedAtUtc | date:'medium' }}</dd></div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-      <mat-card appearance="outlined">
-        <mat-card-header><mat-card-title>Candidate profile</mat-card-title></mat-card-header>
-        <mat-card-content>
-          <h2>{{ profileName(view.data.profile) }}</h2>
-          <p>{{ view.data.profile.email }}</p>
-          <p>{{ view.data.profile.location || 'Location not specified' }}</p>
-          @if (view.data.profile.cvUrl) {
-            <a mat-stroked-button [href]="view.data.profile.cvUrl" target="_blank" rel="noopener">Open CV</a>
-          }
-        </mat-card-content>
-      </mat-card>
-    </section>
+    <mat-card appearance="outlined" class="application-card">
+      <mat-card-header><mat-card-title>Application details</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <dl class="application-summary">
+          <div>
+            <dt>Submitted</dt>
+            <dd>{{ view.data.application.submittedAtUtc | date:'medium' }}</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>{{ view.data.application.updatedAtUtc | date:'medium' }}</dd>
+          </div>
+          <div>
+            <dt>Application status</dt>
+            <dd>{{ statusLabel(view.data.application.status) }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
 
     <mat-card appearance="outlined" class="progress-card">
       <mat-card-header>
         <mat-card-title>Recruitment progress</mat-card-title>
-        <mat-card-subtitle>{{ view.data.recruitment.progress.status }}</mat-card-subtitle>
+        <mat-card-subtitle>{{ recruitmentStatusLabel(view.data.recruitment.progress.status) }}</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
         <ol class="rounds">
-          @for (round of view.data.recruitment.process.rounds; track round.id; let index = $index) {
+          @for (round of sortedRounds(); track round.id; let index = $index) {
             @let roundStatus = roundState(index, view.data.recruitment.progress.currentSelectionRoundId, round.id);
             @let interview = interviewFor(round.id);
             <li [class]="'round round-' + roundStatus">

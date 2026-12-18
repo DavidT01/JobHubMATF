@@ -117,6 +117,7 @@ services:
       IdentityProvisioning__AllowInsecureAmqp: "true"
     volumes:
       - profile-uploads:/app/wwwroot
+      - profile-storage:/app/storage
     depends_on:
       postgres:
         condition: service_healthy
@@ -162,7 +163,6 @@ services:
       Database__MigrateOnStartup: "true"
       ConnectionStrings__ApplicationDatabase: Host=postgres;Database=jobhub_applications;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
       Services__ProfileBaseUrl: http://profile-api:8080
-      Services__ProfilePublicBaseUrl: http://localhost:5213
       Services__CatalogBaseUrl: http://catalog-api:8080
       GrpcServices__ProfileApi: http://profile-api:8081
       GrpcServices__CatalogApi: http://catalog-api:8081
@@ -170,6 +170,9 @@ services:
       Outbox__Enabled: "true"
       Outbox__ConnectionUri: amqp://guest:guest@rabbitmq:5672/
       Outbox__AllowInsecureAmqp: "true"
+      RecruitmentStatus__Enabled: "true"
+      RecruitmentStatus__ConnectionUri: amqp://guest:guest@rabbitmq:5672/
+      RecruitmentStatus__AllowInsecureAmqp: "true"
     depends_on:
       postgres:
         condition: service_healthy
@@ -242,4 +245,5 @@ volumes:
   mongo-data:
   identity-data:
   profile-uploads:
+  profile-storage:
   notification-data:
