@@ -32,7 +32,6 @@ public sealed class GetEmployerApplicationsHandler(
         ApplicationQueryOptions.Validate(request.Status, request.SortBy, request.SortDirection);
 
         var jobId = request.JobId.ToLowerInvariant();
-        // No applications or candidate profiles are read until company ownership is established.
         await ownership.EnsureOwnedAsync(jobId, cancellationToken);
         var query = dbContext.JobApplications.AsNoTracking().Where(application => application.JobId == jobId);
         if (request.Status.HasValue)
@@ -70,8 +69,10 @@ public sealed class GetEmployerApplicationsHandler(
                     }
                 }
 
-                items[index] = new EmployerApplicationDto(row.Id, row.JobId, row.CandidateId, name,
-                    row.CoverLetter, row.Status, row.SubmittedAtUtc, row.UpdatedAtUtc, cvStatus);
+
+                items[index] = new EmployerApplicationDto(row.Id, row.JobId, row.CandidateId, row.CandidateUserId,
+                    name, row.CoverLetter, row.Status, row.SubmittedAtUtc, row.UpdatedAtUtc, cvStatus);
+
             });
         return new PagedResult<EmployerApplicationDto>(items, total, request.PageNumber, request.PageSize);
     }

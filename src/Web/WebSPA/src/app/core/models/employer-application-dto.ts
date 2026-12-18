@@ -4,6 +4,7 @@ export type CurrentCvStatus = 'Available' | 'Missing' | 'ProfileMissing' | 'Prof
 
 export interface EmployerApplicationDto extends ApplicationListItemDto {
   readonly candidateId: string;
+  readonly candidateUserId?: string | null;
   readonly candidateName: string | null;
   readonly coverLetter: string | null;
   readonly cvStatus: CurrentCvStatus;

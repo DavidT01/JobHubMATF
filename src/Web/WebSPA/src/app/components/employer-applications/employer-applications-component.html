@@ -6,40 +6,40 @@
     <p>CV links show the candidate's current profile CV, not a copy saved with the application.</p>
   </header>
   @if (currentQuery(); as query) {
-    <div class="filters" role="group" aria-label="Application filters and sorting">
-      <mat-form-field appearance="outline">
-        <mat-label>Status</mat-label>
-        <mat-select [value]="query.status ?? ''" (selectionChange)="changeStatusFilter($event.value)">
-          <mat-option value="">All statuses</mat-option>
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Sort by</mat-label>
-        <mat-select [value]="query.sortBy ?? 'SubmittedAtUtc'" (selectionChange)="changeSortBy($event.value)">
-          <mat-option value="SubmittedAtUtc">Submitted date</mat-option>
-          <mat-option value="UpdatedAtUtc">Last updated</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Direction</mat-label>
-        <mat-select [value]="query.sortDirection ?? 'Desc'" (selectionChange)="changeSortDirection($event.value)">
-          <mat-option value="Desc">Newest first</mat-option>
-          <mat-option value="Asc">Oldest first</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
+  <div class="filters" role="group" aria-label="Application filters and sorting">
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="query.status ?? ''" (selectionChange)="changeStatusFilter($event.value)">
+        <mat-option value="">All statuses</mat-option>
+        @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Sort by</mat-label>
+      <mat-select [value]="query.sortBy ?? 'SubmittedAtUtc'" (selectionChange)="changeSortBy($event.value)">
+        <mat-option value="SubmittedAtUtc">Submitted date</mat-option>
+        <mat-option value="UpdatedAtUtc">Last updated</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Direction</mat-label>
+      <mat-select [value]="query.sortDirection ?? 'Desc'" (selectionChange)="changeSortDirection($event.value)">
+        <mat-option value="Desc">Newest first</mat-option>
+        <mat-option value="Asc">Oldest first</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
   }
   @if (view.kind === 'invalid') {
-    <p role="alert">Select a valid job to view its applications.</p>
+  <p role="alert">Select a valid job to view its applications.</p>
   } @else if (view.kind === 'loading') {
-    <div role="status">
-      <p>Loading applications...</p>
-      <mat-progress-bar mode="indeterminate" aria-label="Loading applications" />
-    </div>
-  } @else if (view.kind === 'error') {
+  <div role="status">
+    <p>Loading applications...</p>
+    <mat-progress-bar mode="indeterminate" aria-label="Loading applications" />
+  </div>
+    } @else if (view.kind === 'error') {
     <div role="alert">
       <p>{{ view.message }}</p>
       @if (view.canRetry) {
@@ -91,6 +91,12 @@
                 } @else {
                   <p class="terminal-status">This application has reached a final status.</p>
                 }
+                <div class="status-actions">
+                  <button mat-stroked-button type="button" [disabled]="!application.candidateUserId" (click)="openChat(application)">
+                    <mat-icon>chat</mat-icon>
+                    Message candidate
+                  </button>
+                </div>
                 @if (isUpdating(application.id)) {
                   <mat-progress-bar mode="indeterminate" [attr.aria-label]="'Changing status for ' + (application.candidateName || application.candidateId)" />
                 }
@@ -105,9 +111,9 @@
     }
     @if (view.result.totalCount > 0) {
       <mat-paginator aria-label="Job application pages"
-        [length]="view.result.totalCount" [pageIndex]="view.query.pageIndex"
-        [pageSize]="view.query.pageSize" [pageSizeOptions]="[10, 20, 50]"
-        [showFirstLastButtons]="true" (page)="changePage($event)" />
+                     [length]="view.result.totalCount" [pageIndex]="view.query.pageIndex"
+                     [pageSize]="view.query.pageSize" [pageSizeOptions]="[10, 20, 50]"
+                     [showFirstLastButtons]="true" (page)="changePage($event)" />
     }
   }
 </section>
