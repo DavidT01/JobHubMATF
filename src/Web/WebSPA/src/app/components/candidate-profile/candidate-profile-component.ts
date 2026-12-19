@@ -20,6 +20,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CandidateProfileDto } from '../../core/models/candidate-profile-dto';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog-component';
 import { openFileInNewTab } from '../../shared/open-file-in-new-tab';
+import { FILE_TOO_LARGE_MESSAGE, getFileErrorMessage, MAX_UPLOAD_SIZE_BYTES } from '../../shared/file-error-message';
 
 @Component({
   selector: 'app-candidate-profile-component',
@@ -215,14 +216,22 @@ export class CandidateProfileComponent implements OnInit {
 
   onPictureSelected(event: any): void {
     const file = event.target.files[0];
+    event.target.value = '';
     const id = this.profileData()?.id;
-    if (file && id) {
-      this.profileService.uploadPicture(id, file).subscribe({
-        next: (res) => {
-          this.profileData.update(current => current ? { ...current, pictureUrl: res.url } : null);
-        }
-      });
+    if (!file || !id)
+      return;
+
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      this.showFileError(FILE_TOO_LARGE_MESSAGE);
+      return;
     }
+
+    this.profileService.uploadPicture(id, file).subscribe({
+      next: (res) => {
+        this.profileData.update(current => current ? { ...current, pictureUrl: res.url } : null);
+      },
+      error: (err) => this.showFileError(getFileErrorMessage(err, 'The picture could not be uploaded. Please try again.'))
+    });
   }
 
   deletePicture(): void {
@@ -240,7 +249,8 @@ export class CandidateProfileComponent implements OnInit {
         this.profileService.deletePicture(id).subscribe({
           next: () => {
             this.profileData.update(current => current ? { ...current, pictureUrl: '' } : null);
-          }
+          },
+          error: (err) => this.showFileError(getFileErrorMessage(err, 'The picture could not be removed. Please try again.'))
         });
       }
     });
@@ -248,14 +258,22 @@ export class CandidateProfileComponent implements OnInit {
 
   onCvSelected(event: any): void {
     const file = event.target.files[0];
+    event.target.value = '';
     const id = this.profileData()?.id;
-    if (file && id) {
-      this.profileService.uploadCv(id, file).subscribe({
-        next: (res) => {
-          this.profileData.update(current => current ? { ...current, cvUrl: res.url } : null);
-        }
-      });
+    if (!file || !id)
+      return;
+
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      this.showFileError(FILE_TOO_LARGE_MESSAGE);
+      return;
     }
+
+    this.profileService.uploadCv(id, file).subscribe({
+      next: (res) => {
+        this.profileData.update(current => current ? { ...current, cvUrl: res.url } : null);
+      },
+      error: (err) => this.showFileError(getFileErrorMessage(err, 'The CV could not be uploaded. Please try again.'))
+    });
   }
 
   openCv(): void {
@@ -282,7 +300,8 @@ export class CandidateProfileComponent implements OnInit {
         this.profileService.deleteCv(id).subscribe({
           next: () => {
             this.profileData.update(current => current ? { ...current, cvUrl: '' } : null);
-          }
+          },
+          error: (err) => this.showFileError(getFileErrorMessage(err, 'The CV could not be removed. Please try again.'))
         });
       }
     });
@@ -344,5 +363,12 @@ export class CandidateProfileComponent implements OnInit {
         });
       }
     })
+  }
+
+  private showFileError(message: string): void {
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: { message, confirmLabel: 'OK', showCancel: false }
+    });
   }
 }

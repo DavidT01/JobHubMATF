@@ -15,6 +15,7 @@ import { CompanyProfileDto } from '../../core/models/company-profile-dto';
 import { CompanyProfileService } from '../../core/services/company-profile/company-profile-service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog-component';
+import { FILE_TOO_LARGE_MESSAGE, getFileErrorMessage, MAX_UPLOAD_SIZE_BYTES } from '../../shared/file-error-message';
 
 @Component({
   selector: 'app-company-profile-component',
@@ -116,14 +117,22 @@ export class CompanyProfileComponent implements OnInit {
 
   onLogoSelected(event: any): void {
     const file = event.target.files[0];
+    event.target.value = '';
     const id = this.profileData()?.id;
-    if (file && id) {
-      this.profileService.uploadLogo(id, file).subscribe({
-        next: (res) => {
-          this.profileData.update(current => current ? { ...current, logoUrl: res.url } : null);
-        }
-      });
+    if (!file || !id)
+      return;
+
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      this.showFileError(FILE_TOO_LARGE_MESSAGE);
+      return;
     }
+
+    this.profileService.uploadLogo(id, file).subscribe({
+      next: (res) => {
+        this.profileData.update(current => current ? { ...current, logoUrl: res.url } : null);
+      },
+      error: (err) => this.showFileError(getFileErrorMessage(err, 'The logo could not be uploaded. Please try again.'))
+    });
   }
 
   deleteLogo(): void {
@@ -141,7 +150,8 @@ export class CompanyProfileComponent implements OnInit {
         this.profileService.deleteLogo(id).subscribe({
           next: () => {
             this.profileData.update(current => current ? { ...current, logoUrl: '' } : null);
-          }
+          },
+          error: (err) => this.showFileError(getFileErrorMessage(err, 'The logo could not be removed. Please try again.'))
         });
       }
     });
@@ -209,6 +219,13 @@ export class CompanyProfileComponent implements OnInit {
           }
         });
       }
+    });
+  }
+
+  private showFileError(message: string): void {
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: { message, confirmLabel: 'OK', showCancel: false }
     });
   }
 }
