@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Catalog.DTOs;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -8,10 +9,28 @@ namespace Catalog.Clients;
 public class ProfileApiClient : IProfileApiClient
 {
     private readonly CandidateProfileGrpcService.CandidateProfileGrpcServiceClient _client;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public ProfileApiClient(CandidateProfileGrpcService.CandidateProfileGrpcServiceClient client)
+    public ProfileApiClient(
+        CandidateProfileGrpcService.CandidateProfileGrpcServiceClient client,
+        IHttpContextAccessor httpContextAccessor)
     {
         _client = client;
+        _httpContextAccessor = httpContextAccessor;
+    }
+
+    // Profile gRPC endpoints require [Authorize], so forward the caller's JWT as per-call metadata.
+    private Metadata AuthHeaders()
+    {
+        var headers = new Metadata();
+        var authorization = _httpContextAccessor.HttpContext?.Request.Headers.Authorization.ToString();
+        if (AuthenticationHeaderValue.TryParse(authorization, out var bearer)
+            && bearer.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(bearer.Parameter))
+        {
+            headers.Add("authorization", "Bearer " + bearer.Parameter);
+        }
+        return headers;
     }
 
     public async Task<CandidateProfileDto?> GetCandidateByIdAsync(string candidateId)
@@ -19,10 +38,10 @@ public class ProfileApiClient : IProfileApiClient
         try
         {
             var identity = await _client.GetCandidateProfileByUserIdAsync(
-                new GetProfileByUserIdRequest { UserId = candidateId });
+                new GetProfileByUserIdRequest { UserId = candidateId }, AuthHeaders());
 
             var profile = await _client.GetCandidateProfileAsync(
-                new GetCandidateProfileRequest { ProfileId = identity.ProfileId });
+                new GetCandidateProfileRequest { ProfileId = identity.ProfileId }, AuthHeaders());
 
             return MapToDto(profile);
         }
@@ -41,14 +60,14 @@ public class ProfileApiClient : IProfileApiClient
             request.Location = location;
         }
 
-        var response = await _client.SearchCandidatesAsync(request);
+        var response = await _client.SearchCandidatesAsync(request, AuthHeaders());
         return response.Candidates.Select(MapToDto).ToList();
     }
 
     public async Task<string?> GetCompanyProfileIdByUserIdAsync(string userId)
     {
         var identity = await _client.GetCompanyProfileByUserIdAsync(
-            new GetProfileByUserIdRequest { UserId = userId });
+            new GetProfileByUserIdRequest { UserId = userId }, AuthHeaders());
 
         return string.IsNullOrEmpty(identity.ProfileId) ? null : identity.ProfileId;
     }
