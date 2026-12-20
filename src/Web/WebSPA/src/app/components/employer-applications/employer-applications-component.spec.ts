@@ -80,7 +80,7 @@ describe('EmployerApplicationsComponent', () => {
     expect(cards[0].textContent).toContain('Reject');
     expect(cards[0].textContent).not.toContain('Accept');
     expect(cards[1].textContent).toContain('reached a final status');
-    expect(cards[1].querySelector('button')).toBeNull();
+    expect(cards[1].querySelector('.status-actions')).toBeNull();
   });
 
   it('prevents duplicate changes and reloads the current job after success', () => {
