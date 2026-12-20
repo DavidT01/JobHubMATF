@@ -59,6 +59,10 @@ jobs:
   frontend:
     name: Frontend (WebSPA)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      checks: write
     defaults:
       run:
         working-directory: src/Web/WebSPA
@@ -78,3 +82,24 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Test
+        run: npm test -- --watch=false --reporters=junit --reporters=default --output-file=test-results/junit.xml
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Frontend tests
+          path: src/Web/WebSPA/test-results/junit.xml
+          reporter: java-junit
+          use-actions-summary: 'true'
+          list-tests: 'failed'
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-test-results
+          path: src/Web/WebSPA/test-results/junit.xml
+          if-no-files-found: ignore
