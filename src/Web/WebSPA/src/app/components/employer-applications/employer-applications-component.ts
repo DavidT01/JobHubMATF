@@ -118,7 +118,6 @@ export class EmployerApplicationsComponent implements OnChanges {
     openFileInNewTab(this.candidateProfiles.downloadCv(application.candidateId), 'cv.pdf',
       () => this.setCvError(application.id, 'The CV could not be opened. Refresh the list and try again.'));
   }
-  }
 
   protected cvMessage(application: EmployerApplicationDto): string {
     switch (application.cvStatus) {
