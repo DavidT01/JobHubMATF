@@ -16,6 +16,10 @@ jobs:
   backend:
     name: Backend (.NET)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      checks: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -30,6 +34,27 @@ jobs:
 
       - name: Build
         run: dotnet build JobHubMATF.slnx --no-restore --configuration Release -p:ShouldRunNpmInstall=false -p:ShouldRunBuildScript=false
+
+      - name: Test
+        run: dotnet test JobHubMATF.slnx --no-build --configuration Release --logger trx --results-directory TestResults
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Backend tests
+          path: TestResults/*.trx
+          reporter: dotnet-trx
+          use-actions-summary: 'true'
+          list-tests: 'failed'
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
 
   frontend:
     name: Frontend (WebSPA)
