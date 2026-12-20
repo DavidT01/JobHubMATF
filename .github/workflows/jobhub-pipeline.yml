@@ -106,3 +106,14 @@ jobs:
           name: frontend-test-results
           path: src/Web/WebSPA/test-results/junit.xml
           if-no-files-found: ignore
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker images
+        run: docker compose build
