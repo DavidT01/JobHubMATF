@@ -81,15 +81,30 @@ namespace Chat.API.Controllers
             return Ok(messages);
         }
 
-        // 3. Dohvatanje poruka po ID-ju chata
         [HttpGet("messages/chat/{chatId}")]
         public async Task<ActionResult<List<Message>>> GetMessagesByChatId(string chatId)
         {
-            var messages = await _chatService.GetMessagesByChatIdAsync(chatId);
-            return Ok(messages);
+            var userId = GetCurrentUserId();
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            var userRole = GetCurrentUserRole();
+
+            try
+            {
+                var messages = await _chatService.GetMessagesByChatIdAsync(chatId, userId, userRole);
+                return Ok(messages);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
         }
 
-        // 4. Slanje poruke preko HTTP API-ja - podržava obe rute
         [HttpPost("messages")]
         [HttpPost("/api/messages")]
         public async Task<IActionResult> SendMessage([FromBody] SendMessageRequest request)
@@ -104,19 +119,33 @@ namespace Chat.API.Controllers
             var senderRole = GetCurrentUserRole();
             var senderName = GetCurrentUserName();
 
-            var message = await _chatService.SendMessageAsync(
-                senderId,
-                senderName,
-                senderRole,
-                request.ReciverId,
-                request.ReceiverName,
-                request.Text
-            );
+            try
+            {
+                var message = await _chatService.SendMessageAsync(
+                    senderId,
+                    senderName,
+                    senderRole,
+                    request.ReciverId,
+                    request.ReceiverName,
+                    request.Text
+                );
 
-            return Ok(message);
+                return Ok(message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
         }
 
-        // 5. Označavanje poruka kao pročitane
         [HttpPost("mark-as-read/{otherUserId}")]
         public async Task<IActionResult> MarkAsRead(string otherUserId)
         {
@@ -126,8 +155,19 @@ namespace Chat.API.Controllers
 
             var userRole = GetCurrentUserRole();
 
-            await _chatService.MarkAsReadAsync(userId, userRole, otherUserId);
-            return Ok();
+            try
+            {
+                await _chatService.MarkAsReadAsync(userId, userRole, otherUserId);
+                return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
         }
 
         // 6. Provera trenutno ulogovanog korisnika

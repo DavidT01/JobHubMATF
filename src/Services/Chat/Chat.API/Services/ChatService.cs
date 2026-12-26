@@ -43,6 +43,12 @@ namespace Chat.API.Services
 
         public async Task<Models.Chat> GetOrCreateChatAsync(string currentUserId, string currentUserName, string currentUserRole, string targetUserId, string targetUserName)
         {
+            if (string.IsNullOrWhiteSpace(currentUserId) || string.IsNullOrWhiteSpace(targetUserId))
+                throw new ArgumentException("Identifikatori korisnika su obavezni.");
+
+            if (currentUserId == targetUserId)
+                throw new InvalidOperationException("Nije moguće kreirati razgovor sa samim sobom.");
+
             var sortedUsers = new List<string> { currentUserId, targetUserId };
             sortedUsers.Sort();
 
@@ -142,8 +148,10 @@ namespace Chat.API.Services
                 .ToListAsync();
         }
 
-        public async Task<List<Message>> GetMessagesByChatIdAsync(string chatId)
+        public async Task<List<Message>> GetMessagesByChatIdAsync(string chatId, string currentUserId, string? currentUserRole = null)
         {
+            await GetAuthorizedChatAsync(chatId, currentUserId, currentUserRole);
+
             return await _messages
                 .Find(m => m.ChatId == chatId)
                 .SortBy(m => m.Timestamp)
@@ -187,9 +195,42 @@ namespace Chat.API.Services
             return conversations.OrderByDescending(c => c.LastMessageTime).ToList();
         }
 
+        private async Task<Models.Chat> GetAuthorizedChatAsync(string chatId, string currentUserId, string? currentUserRole = null)
+        {
+            var chat = await _chats.Find(c => c.Id == chatId).FirstOrDefaultAsync();
+            if (chat == null)
+                throw new KeyNotFoundException("Razgovor nije pronađen.");
+
+            var isParticipant = chat.User1Id == currentUserId || chat.User2Id == currentUserId;
+            var isAdmin = string.Equals(currentUserRole, "Admin", StringComparison.OrdinalIgnoreCase);
+
+            if (!isParticipant && !isAdmin)
+                throw new UnauthorizedAccessException("Nemate pristup ovom razgovoru.");
+
+            return chat;
+        }
+
         public async Task MarkAsReadAsync(string currentUserId, string currentUserRole, string otherUserId)
         {
-            var chat = await GetOrCreateChatAsync(currentUserId, currentUserId, currentUserRole, otherUserId, otherUserId);
+            if (string.IsNullOrWhiteSpace(currentUserId) || string.IsNullOrWhiteSpace(otherUserId))
+                throw new ArgumentException("Identifikatori korisnika su obavezni.");
+
+            var sortedUsers = new List<string> { currentUserId, otherUserId };
+            sortedUsers.Sort();
+            var u1 = sortedUsers[0];
+            var u2 = sortedUsers[1];
+
+            var chat = await _chats
+                .Find(c => c.User1Id == u1 && c.User2Id == u2)
+                .FirstOrDefaultAsync();
+
+            if (chat == null)
+                return;
+
+            var isParticipant = chat.User1Id == currentUserId || chat.User2Id == currentUserId;
+            var isAdmin = string.Equals(currentUserRole, "Admin", StringComparison.OrdinalIgnoreCase);
+            if (!isParticipant && !isAdmin)
+                throw new UnauthorizedAccessException("Nemate pristup ovom razgovoru.");
 
             var filter = Builders<Message>.Filter.And(
                 Builders<Message>.Filter.Eq(m => m.ChatId, chat.Id),
@@ -198,7 +239,6 @@ namespace Chat.API.Services
             );
 
             var update = Builders<Message>.Update.Set(m => m.IsRead, true);
-
             await _messages.UpdateManyAsync(filter, update);
         }
     }

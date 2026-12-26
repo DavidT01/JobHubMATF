@@ -23,6 +23,28 @@
       }
     },
     {
+      "UpstreamPathTemplate": "/api/candidate-profiles/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT",
+        "DELETE",
+        "POST"
+      ],
+      "DownstreamPathTemplate": "/api/candidate-profiles/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "localhost",
+          "Port": 5213
+        }
+      ],
+      "Priority": 10,
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer",
+        "AllowedScopes": []
+      }
+    },
+    {
       "UpstreamPathTemplate": "/api/applications",
       "UpstreamHttpMethod": [
         "POST"

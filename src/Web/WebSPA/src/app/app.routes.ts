@@ -7,7 +7,7 @@ import { RegisterCompanyComponent } from './features/auth/register-company/regis
 import { ConfirmEmailComponent } from './features/auth/confirm-email/confirm-email.component';
 import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './features/auth/reset-password/reset-password.component';
-import { HomeComponent } from './features/home/home.component';
+//import { HomeComponent } from './features/home/home.component';
 import { NotificationsComponent } from './features/notifications/notifications.component';
 import { AdminUsersComponent } from './features/admin/admin-users.component';
 
@@ -42,12 +42,12 @@ export const routes: Routes = [
   { path: 'reset-password', component: ResetPasswordComponent, canActivate: [guestGuard] },
   { path: 'notifications', component: NotificationsComponent, canActivate: [authGuard] },
   { path: 'admin', component: AdminUsersComponent, canActivate: [adminGuard] },
-  {
-    path: 'dashboard',
-    loadComponent: () => import('./components/dashboard/dashboard').then(c => c.DashboardComponent),
-    canActivate: [applicationRoleGuard],
-    data: { roles: ['Candidate', 'Employer', 'Admin'] }
-  },
+  // {
+  //   path: 'dashboard',
+  //   loadComponent: () => import('./components/dashboard/dashboard').then(c => c.DashboardComponent),
+  //   canActivate: [applicationRoleGuard],
+  //   data: { roles: ['Candidate', 'Employer', 'Admin'] }
+  // },
   {
     path: 'chat',
     loadComponent: () => import('./components/chat/chat').then(c => c.ChatComponent),

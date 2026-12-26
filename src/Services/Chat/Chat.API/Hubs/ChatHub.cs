@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
+﻿using Chat.API.Models;
 using Chat.API.Services;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using System.Collections.Concurrent;
+using System.Security.Claims;
 
 namespace Chat.API.Hubs
 {
@@ -59,7 +60,24 @@ namespace Chat.API.Hubs
                           ?? Context.User?.FindFirst("role")?.Value
                           ?? "Candidate";
 
-            var savedMessage = await _chatService.SendMessageAsync(senderId, senderName, senderRole, reciverId, receiverName, message);
+            Message savedMessage;
+            try
+            {
+                savedMessage = await _chatService.SendMessageAsync(
+                    senderId, senderName, senderRole, reciverId, receiverName, message);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new HubException(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new HubException(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new HubException(ex.Message);
+            }
 
             if (_connections.TryGetValue(reciverId, out var receiverConnection))
             {

@@ -1,8 +1,8 @@
 export const environment = {
   production: true,
-  catalogApiUrl: 'http://localhost:5246/api/v1/Catalog',
-  profileApiUrl: 'http://localhost:5213/api',
-  profileFilesUrl: 'http://localhost:5213',
-  recruitmentApiUrl: 'http://localhost:5116/api',
-  notificationApiUrl: 'http://localhost:5290/api/notifications'
+  catalogApiUrl: 'http://localhost:5107/api/catalog',
+  profileApiUrl: 'http://localhost:5107/api',
+  profileFilesUrl: 'http://localhost:5107',
+  recruitmentApiUrl: 'http://localhost:5107/api/recruitment',
+  notificationApiUrl: 'http://localhost:5107/api/notifications'
 };

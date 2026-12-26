@@ -220,6 +220,28 @@
       ]
     },
     {
+      "UpstreamPathTemplate": "/api/candidate-profiles/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT",
+        "DELETE",
+        "POST"
+      ],
+      "DownstreamPathTemplate": "/api/candidate-profiles/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "profile-api",
+          "Port": 8080
+        }
+      ],
+      "Priority": 10,
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer",
+        "AllowedScopes": []
+      }
+    },
+    {
       "UpstreamPathTemplate": "/api/catalog/{everything}",
       "UpstreamHttpMethod": [
         "GET",
@@ -228,7 +250,7 @@
         "DELETE",
         "OPTIONS"
       ],
-      "DownstreamPathTemplate": "/api/catalog/{everything}",
+      "DownstreamPathTemplate": "/api/v1/catalog/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
