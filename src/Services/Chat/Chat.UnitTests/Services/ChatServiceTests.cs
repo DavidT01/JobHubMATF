@@ -105,10 +105,27 @@ public class ChatServiceTests
     public async Task GetMessagesByChatIdAsync_ShouldReturnMessages_WhenChatIdIsValid()
     {
         var chatId = "chat-123";
+        var currentUserId = "user-1";
+        var currentUserRole = "Employer";
         var expectedMessages = new List<Message>
         {
             new Message { Id = "m1", ChatId = chatId, Text = "Zdravo!" }
         };
+
+        var chat = new API.Models.Chat { Id = chatId, User1Id = currentUserId, User2Id = "user-2" };
+        var chatCursorMock = new Mock<IAsyncCursor<API.Models.Chat>>();
+        chatCursorMock.Setup(c => c.Current).Returns(new List<API.Models.Chat> { chat });
+        chatCursorMock
+            .SetupSequence(c => c.MoveNextAsync(default))
+            .ReturnsAsync(true)
+            .ReturnsAsync(false);
+
+        _chatsCollectionMock
+            .Setup(c => c.FindAsync(
+                It.IsAny<FilterDefinition<API.Models.Chat>>(),
+                It.IsAny<FindOptions<API.Models.Chat, API.Models.Chat>>(),
+                default))
+            .ReturnsAsync(chatCursorMock.Object);
 
         var asyncCursorMock = new Mock<IAsyncCursor<Message>>();
         asyncCursorMock.Setup(c => c.Current).Returns(expectedMessages);
@@ -126,7 +143,7 @@ public class ChatServiceTests
 
         var service = new ChatService(_databaseMock.Object);
 
-        var result = await service.GetMessagesByChatIdAsync(chatId);
+        var result = await service.GetMessagesByChatIdAsync(chatId, currentUserId, currentUserRole);
 
         result.Should().NotBeNull();
         result.Should().HaveCount(1);

@@ -13,7 +13,7 @@ namespace Chat.UnitTests.Controllers;
 public class ChatControllerTests
 {
     private readonly Mock<IChatService> _chatServiceMock;
-
+    
     public ChatControllerTests()
     {
         _chatServiceMock = new Mock<IChatService>();
@@ -219,7 +219,7 @@ public class ChatControllerTests
         };
 
         _chatServiceMock
-            .Setup(s => s.GetMessagesByChatIdAsync(chatId))
+            .Setup(s => s.GetMessagesByChatIdAsync(chatId, It.IsAny<string?>(),It.IsAny<string>()))
             .ReturnsAsync(expectedMessages);
 
         var controller = CreateControllerWithUser("user-1");
